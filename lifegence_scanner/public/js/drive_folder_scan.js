@@ -4,19 +4,23 @@ frappe.ui.form.on("File", {
 	refresh(frm) {
 		if (frm.is_new() || !frm.doc.is_folder || !frm.doc.team) return;
 
-		frm.add_custom_button(__("このフォルダをスキャン"), () => {
-			// Fetch active templates
-			frappe.call({
-				method: "lifegence_scanner.image_scanner.api.template.get_templates",
-				callback(r) {
-					if (!r.message || !r.message.length) {
-						frappe.msgprint(__("有効なスキャンテンプレートがありません。"));
-						return;
-					}
-					show_scan_dialog(frm, r.message);
-				},
-			});
-		}, __("アクション"));
+		frm.add_custom_button(
+			__("このフォルダをスキャン"),
+			() => {
+				// Fetch active templates
+				frappe.call({
+					method: "lifegence_scanner.image_scanner.api.template.get_templates",
+					callback(r) {
+						if (!r.message || !r.message.length) {
+							frappe.msgprint(__("有効なスキャンテンプレートがありません。"));
+							return;
+						}
+						show_scan_dialog(frm, r.message);
+					},
+				});
+			},
+			__("アクション")
+		);
 	},
 });
 

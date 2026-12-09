@@ -48,8 +48,7 @@ frappe.listview_settings["Scan Job"] = {
 					frappe.dom.freeze(__("Deleting {0} job(s)...", [eligible.length]));
 					frappe
 						.call({
-							method:
-								"lifegence_scanner.image_scanner.api.scan.delete_jobs_with_files",
+							method: "lifegence_scanner.image_scanner.api.scan.delete_jobs_with_files",
 							args: { job_names: eligible.map((d) => d.name) },
 						})
 						.then((r) => {
@@ -73,10 +72,9 @@ frappe.listview_settings["Scan Job"] = {
 							const issues = [];
 							if ((m.skipped || []).length) {
 								issues.push(
-									__("Skipped:") + " " +
-										m.skipped
-											.map((s) => `${s.job} (${s.reason})`)
-											.join(", ")
+									__("Skipped:") +
+										" " +
+										m.skipped.map((s) => `${s.job} (${s.reason})`).join(", ")
 								);
 							}
 							if ((m.errors || []).length) {

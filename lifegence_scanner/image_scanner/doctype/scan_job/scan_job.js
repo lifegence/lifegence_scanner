@@ -55,8 +55,7 @@ frappe.ui.form.on("Scan Job", {
 						frappe.dom.freeze(__("Deleting..."));
 						frappe
 							.call({
-								method:
-									"lifegence_scanner.image_scanner.api.scan.delete_job_with_files",
+								method: "lifegence_scanner.image_scanner.api.scan.delete_job_with_files",
 								args: { job_name: frm.doc.name },
 							})
 							.then((r) => {
@@ -67,7 +66,9 @@ frappe.ui.form.on("Scan Job", {
 								if (r.message.skipped) {
 									frappe.msgprint({
 										title: __("Skipped"),
-										message: r.message.reason || __("Job not eligible for deletion"),
+										message:
+											r.message.reason ||
+											__("Job not eligible for deletion"),
 										indicator: "orange",
 									});
 									return;
@@ -133,135 +134,144 @@ function apply_drive_selection(frm, selection) {
 	frm.refresh_field("items");
 }
 
-
 class DriveSelectorDialog {
-        constructor(frm) {
-                this.frm = frm;
-                this.current_folder = "";
-                this.breadcrumbs = [{name: "", label: "Root"}];
-                this.make();
-        }
+	constructor(frm) {
+		this.frm = frm;
+		this.current_folder = "";
+		this.breadcrumbs = [{ name: "", label: "Root" }];
+		this.make();
+	}
 
-        make() {
-                this.dialog = new frappe.ui.Dialog({
-                        title: __("Select from Drive"),
-                        fields: [
-                                {
-                                        fieldtype: "HTML",
-                                        fieldname: "browser_html"
-                                }
-                        ],
-                        primary_action_label: __("Select Current Folder"),
-                        primary_action: () => {
-                                this.select_folder(this.current_folder);
-                                this.dialog.hide();
-                        }
-                });
+	make() {
+		this.dialog = new frappe.ui.Dialog({
+			title: __("Select from Drive"),
+			fields: [
+				{
+					fieldtype: "HTML",
+					fieldname: "browser_html",
+				},
+			],
+			primary_action_label: __("Select Current Folder"),
+			primary_action: () => {
+				this.select_folder(this.current_folder);
+				this.dialog.hide();
+			},
+		});
 
-                this.dialog.show();
-                this.render_browser();
-        }
+		this.dialog.show();
+		this.render_browser();
+	}
 
-        render_browser() {
-                let wrapper = this.dialog.get_field("browser_html").$wrapper;
-                wrapper.empty();
-                
-                // Breadcrumbs
-                let breadcrumb_html = `<div style="margin-bottom: 15px; font-weight: bold;">`;
-                this.breadcrumbs.forEach((bc, idx) => {
-                        if (idx > 0) breadcrumb_html += ` / `;
-                        breadcrumb_html += `<a href="#" class="drive-bc" data-idx="${idx}">${bc.label}</a>`;
-                });
-                breadcrumb_html += `</div>`;
-                
-                wrapper.append(breadcrumb_html);
-                
-                wrapper.find(".drive-bc").on("click", (e) => {
-                        e.preventDefault();
-                        let idx = parseInt($(e.currentTarget).attr("data-idx"));
-                        this.current_folder = this.breadcrumbs[idx].name;
-                        this.breadcrumbs = this.breadcrumbs.slice(0, idx + 1);
-                        this.render_browser();
-                });
+	render_browser() {
+		let wrapper = this.dialog.get_field("browser_html").$wrapper;
+		wrapper.empty();
 
-                let list_container = $(`<div class="list-group" style="max-height: 300px; overflow-y: auto;"></div>`).appendTo(wrapper);
-                list_container.html(`<div class="text-muted p-3">${__("Loading...")}</div>`);
+		// Breadcrumbs
+		let breadcrumb_html = `<div style="margin-bottom: 15px; font-weight: bold;">`;
+		this.breadcrumbs.forEach((bc, idx) => {
+			if (idx > 0) breadcrumb_html += ` / `;
+			breadcrumb_html += `<a href="#" class="drive-bc" data-idx="${idx}">${bc.label}</a>`;
+		});
+		breadcrumb_html += `</div>`;
 
-                frappe.call({
-                        method: "lifegence_scanner.image_scanner.api.drive_selector.get_tree_nodes",
-                        args: { parent: this.current_folder },
-                        callback: (r) => {
-                                list_container.empty();
-                                let nodes = r.message || [];
-                                
-                                if (nodes.length === 0) {
-                                        list_container.html(`<div class="text-muted p-3">${__("Empty folder")}</div>`);
-                                        return;
-                                }
-                                
-                                nodes.forEach(node => {
-                                        let icon = node.is_file ? "file" : "folder";
-                                        let item = $(`
-                                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center drive-item" 
-                                                   data-value="${node.value}" data-is-file="${node.is_file}" data-title="${node.title}">
+		wrapper.append(breadcrumb_html);
+
+		wrapper.find(".drive-bc").on("click", (e) => {
+			e.preventDefault();
+			let idx = parseInt($(e.currentTarget).attr("data-idx"));
+			this.current_folder = this.breadcrumbs[idx].name;
+			this.breadcrumbs = this.breadcrumbs.slice(0, idx + 1);
+			this.render_browser();
+		});
+
+		let list_container = $(
+			`<div class="list-group" style="max-height: 300px; overflow-y: auto;"></div>`
+		).appendTo(wrapper);
+		list_container.html(`<div class="text-muted p-3">${__("Loading...")}</div>`);
+
+		frappe.call({
+			method: "lifegence_scanner.image_scanner.api.drive_selector.get_tree_nodes",
+			args: { parent: this.current_folder },
+			callback: (r) => {
+				list_container.empty();
+				let nodes = r.message || [];
+
+				if (nodes.length === 0) {
+					list_container.html(`<div class="text-muted p-3">${__("Empty folder")}</div>`);
+					return;
+				}
+
+				nodes.forEach((node) => {
+					let icon = node.is_file ? "file" : "folder";
+					let item = $(`
+                                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center drive-item"
+                                                   data-value="${node.value}" data-is-file="${
+						node.is_file
+					}" data-title="${node.title}">
                                                         <span>
-                                                                <i class="fa fa-${icon} text-muted mr-2"></i> 
+                                                                <i class="fa fa-${icon} text-muted mr-2"></i>
                                                                 ${node.title}
                                                         </span>
-                                                        ${node.is_file ? `<button class="btn btn-xs btn-default select-file-btn">${__("Select File")}</button>` : ""}
+                                                        ${
+															node.is_file
+																? `<button class="btn btn-xs btn-default select-file-btn">${__(
+																		"Select File"
+																  )}</button>`
+																: ""
+														}
                                                 </a>
                                         `);
-                                        list_container.append(item);
-                                });
-                                
-                                list_container.find(".drive-item").on("click", (e) => {
-                                        e.preventDefault();
-                                        let $target = $(e.currentTarget);
-                                        let is_file = parseInt($target.attr("data-is-file"));
-                                        let value = $target.attr("data-value");
-                                        let title = $target.attr("data-title");
-                                        
-                                        if (!is_file) {
-                                                this.current_folder = value;
-                                                this.breadcrumbs.push({name: value, label: title});
-                                                this.render_browser();
-                                        }
-                                });
+					list_container.append(item);
+				});
 
-                                list_container.find(".select-file-btn").on("click", (e) => {
-                                        e.stopPropagation();
-                                        e.preventDefault();
-                                        let $target = $(e.currentTarget).closest(".drive-item");
-                                        let file_name = $target.attr("data-value");
-                                        let file_title = $target.attr("data-title");
-                                        
-                                        this.select_file(file_name, file_title);
-                                        this.dialog.hide();
-                                });
-                        }
-                });
-        }
+				list_container.find(".drive-item").on("click", (e) => {
+					e.preventDefault();
+					let $target = $(e.currentTarget);
+					let is_file = parseInt($target.attr("data-is-file"));
+					let value = $target.attr("data-value");
+					let title = $target.attr("data-title");
 
-        select_folder(folder_name) {
-                this.frm.set_value("source_folder", folder_name);
-                this.frm.set_value("source_file", "");
-                this.frm.set_value("source_path", buildRelativePath(this.breadcrumbs));
-                this.frm.clear_table("items");
-                this.frm.refresh_field("items");
-                frappe.show_alert({message: __("Folder selected"), indicator: "green"});
-        }
+					if (!is_file) {
+						this.current_folder = value;
+						this.breadcrumbs.push({ name: value, label: title });
+						this.render_browser();
+					}
+				});
 
-        select_file(file_name, file_title) {
-                this.frm.set_value("source_folder", this.current_folder);
-                this.frm.set_value("source_file", file_name);
-                this.frm.set_value("source_path", buildRelativePath(this.breadcrumbs, file_title));
-                this.frm.clear_table("items");
-                
-                let row = this.frm.add_child("items");
-                row.drive_file = file_name;
-                row.file_name = file_title;
-                row.status = "Pending";
-                this.frm.refresh_field("items");
-                frappe.show_alert({message: __("Single file selected"), indicator: "green"});
-        }
+				list_container.find(".select-file-btn").on("click", (e) => {
+					e.stopPropagation();
+					e.preventDefault();
+					let $target = $(e.currentTarget).closest(".drive-item");
+					let file_name = $target.attr("data-value");
+					let file_title = $target.attr("data-title");
+
+					this.select_file(file_name, file_title);
+					this.dialog.hide();
+				});
+			},
+		});
+	}
+
+	select_folder(folder_name) {
+		this.frm.set_value("source_folder", folder_name);
+		this.frm.set_value("source_file", "");
+		this.frm.set_value("source_path", buildRelativePath(this.breadcrumbs));
+		this.frm.clear_table("items");
+		this.frm.refresh_field("items");
+		frappe.show_alert({ message: __("Folder selected"), indicator: "green" });
+	}
+
+	select_file(file_name, file_title) {
+		this.frm.set_value("source_folder", this.current_folder);
+		this.frm.set_value("source_file", file_name);
+		this.frm.set_value("source_path", buildRelativePath(this.breadcrumbs, file_title));
+		this.frm.clear_table("items");
+
+		let row = this.frm.add_child("items");
+		row.drive_file = file_name;
+		row.file_name = file_title;
+		row.status = "Pending";
+		this.frm.refresh_field("items");
+		frappe.show_alert({ message: __("Single file selected"), indicator: "green" });
+	}
 }

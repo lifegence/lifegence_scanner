@@ -11,7 +11,7 @@ class ScannerUpload {
 			single_column: true,
 		});
 		this.files = [];
-                this.drive_files = []; // Store selected drive files
+		this.drive_files = []; // Store selected drive files
 		this.MAX_DIMENSION = 4000;
 
 		this.setup();
@@ -108,33 +108,35 @@ class ScannerUpload {
 
 		// Start scan
 		// Select from Drive
-                this.$container.find(".select-drive-btn").on("click", (e) => {
-                        e.stopPropagation();
-                        
-                        let me = this;
-                        // Use server call to definitively check if drive is installed
-                        frappe.call({
-                                method: "frappe.client.get_list",
-                                args: {
-                                        doctype: "Module Def",
-                                        filters: { app_name: "lifegence_drive" },
-                                        limit: 1
-                                },
-                                callback: function(r) {
-                                        if (r.message && r.message.length > 0) {
-                                                me.open_drive_selector();
-                                        } else {
-                                                frappe.msgprint({
-                                                        title: __("機能が有効ではありません"),
-                                                        message: __("ドライブからファイルを選択するには、Lifegence Drive アプリを有効化してください。"),
-                                                        indicator: "orange"
-                                                });
-                                        }
-                                }
-                        });
-                });
+		this.$container.find(".select-drive-btn").on("click", (e) => {
+			e.stopPropagation();
 
-                this.$start_btn.on("click", () => this.start_scan());
+			let me = this;
+			// Use server call to definitively check if drive is installed
+			frappe.call({
+				method: "frappe.client.get_list",
+				args: {
+					doctype: "Module Def",
+					filters: { app_name: "lifegence_drive" },
+					limit: 1,
+				},
+				callback: function (r) {
+					if (r.message && r.message.length > 0) {
+						me.open_drive_selector();
+					} else {
+						frappe.msgprint({
+							title: __("機能が有効ではありません"),
+							message: __(
+								"ドライブからファイルを選択するには、Lifegence Drive アプリを有効化してください。"
+							),
+							indicator: "orange",
+						});
+					}
+				},
+			});
+		});
+
+		this.$start_btn.on("click", () => this.start_scan());
 	}
 
 	_get_file_kind(file) {
@@ -142,7 +144,18 @@ class ScannerUpload {
 		const ext = (file.name || "").split(".").pop().toLowerCase();
 		if (type === "application/pdf" || ext === "pdf") return "pdf";
 		if (type.startsWith("image/")) return "image";
-		const image_exts = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tiff", "tif", "heic", "heif"];
+		const image_exts = [
+			"jpg",
+			"jpeg",
+			"png",
+			"gif",
+			"webp",
+			"bmp",
+			"tiff",
+			"tif",
+			"heic",
+			"heif",
+		];
 		if (image_exts.includes(ext)) return "image";
 		return null;
 	}
@@ -219,96 +232,137 @@ class ScannerUpload {
 	}
 
 	render_thumbnails() {
-                this.$thumbnail_grid.empty();
-                let total_count = this.files.length + this.drive_files.length;
-                
-                this.files.forEach((file, idx) => {
-                        const kind = file._scanner_kind || this._get_file_kind(file);
-                        const safe_name = frappe.utils.escape_html(file.name);
-                        let inner;
-                        if (kind === "pdf") {
-                                inner = "<div class='thumbnail-doc'><i class='fa fa-file-pdf-o'></i><span class='thumbnail-doc-name' title='" + safe_name + "'>" + safe_name + "</span></div>";
-                        } else {
-                                const url = URL.createObjectURL(file);
-                                inner = "<img src='" + url + "' alt='" + safe_name + "'>";
-                        }
-                        const item_el = jQuery("<div class='thumbnail-item " + (kind === "pdf" ? "is-pdf" : "") + "' data-idx='" + idx + "'>" + inner + "<div class='thumbnail-badge' style='position:absolute; bottom:4px; left:4px; font-size:12px; background:rgba(255,255,255,0.8); padding:0 4px; border-radius:4px;'><i class='fa fa-laptop'></i> Local</div><button class='thumbnail-remove' title='" + __("削除") + "'>&times;</button></div>");
-                        item_el.find(".thumbnail-remove").on("click", (e) => {
-                                e.stopPropagation();
-                                this.files.splice(idx, 1);
-                                this.render_thumbnails();
-                                this.update_start_btn();
-                        });
-                        this.$thumbnail_grid.append(item_el);
-                });
-                
-                this.drive_files.forEach((file, idx) => {
-                        const safe_name = frappe.utils.escape_html(file.title);
-                        let inner;
-                        if (file.kind === "pdf") {
-                                inner = "<div class='thumbnail-doc'><i class='fa fa-file-pdf-o text-danger'></i><span class='thumbnail-doc-name' title='" + safe_name + "'>" + safe_name + "</span></div>";
-                        } else {
-                                inner = "<img src='" + file.file_url + "' alt='" + safe_name + "' onerror='this.src=''; this.onerror=null;'>";
-                        }
-                        const item_el = jQuery("<div class='thumbnail-item " + (file.kind === "pdf" ? "is-pdf" : "") + "' data-drive-idx='" + idx + "'>" + inner + "<div class='thumbnail-badge text-primary' style='position:absolute; bottom:4px; left:4px; font-size:12px; background:rgba(255,255,255,0.8); padding:0 4px; border-radius:4px;'><i class='fa fa-cloud'></i> Drive</div><button class='thumbnail-remove' title='" + __("削除") + "'>&times;</button></div>");
-                        item_el.find(".thumbnail-remove").on("click", (e) => {
-                                e.stopPropagation();
-                                this.drive_files.splice(idx, 1);
-                                this.render_thumbnails();
-                                this.update_start_btn();
-                        });
-                        this.$thumbnail_grid.append(item_el);
-                });
+		this.$thumbnail_grid.empty();
+		let total_count = this.files.length + this.drive_files.length;
 
-                if (total_count > 0) {
-                        this.$file_count.text(__("{0}枚 選択中", [total_count])).show();
-                } else {
-                        this.$file_count.hide();
-                }
-        }
+		this.files.forEach((file, idx) => {
+			const kind = file._scanner_kind || this._get_file_kind(file);
+			const safe_name = frappe.utils.escape_html(file.name);
+			let inner;
+			if (kind === "pdf") {
+				inner =
+					"<div class='thumbnail-doc'><i class='fa fa-file-pdf-o'></i><span class='thumbnail-doc-name' title='" +
+					safe_name +
+					"'>" +
+					safe_name +
+					"</span></div>";
+			} else {
+				const url = URL.createObjectURL(file);
+				inner = "<img src='" + url + "' alt='" + safe_name + "'>";
+			}
+			const item_el = jQuery(
+				"<div class='thumbnail-item " +
+					(kind === "pdf" ? "is-pdf" : "") +
+					"' data-idx='" +
+					idx +
+					"'>" +
+					inner +
+					"<div class='thumbnail-badge' style='position:absolute; bottom:4px; left:4px; font-size:12px; background:rgba(255,255,255,0.8); padding:0 4px; border-radius:4px;'><i class='fa fa-laptop'></i> Local</div><button class='thumbnail-remove' title='" +
+					__("削除") +
+					"'>&times;</button></div>"
+			);
+			item_el.find(".thumbnail-remove").on("click", (e) => {
+				e.stopPropagation();
+				this.files.splice(idx, 1);
+				this.render_thumbnails();
+				this.update_start_btn();
+			});
+			this.$thumbnail_grid.append(item_el);
+		});
 
-        update_start_btn() {
-                const total_files = this.files.length + this.drive_files.length;
-                const ready = total_files > 0 && this.$template_select.val();
-                this.$start_btn.prop("disabled", !ready);
-        }
+		this.drive_files.forEach((file, idx) => {
+			const safe_name = frappe.utils.escape_html(file.title);
+			let inner;
+			if (file.kind === "pdf") {
+				inner =
+					"<div class='thumbnail-doc'><i class='fa fa-file-pdf-o text-danger'></i><span class='thumbnail-doc-name' title='" +
+					safe_name +
+					"'>" +
+					safe_name +
+					"</span></div>";
+			} else {
+				inner =
+					"<img src='" +
+					file.file_url +
+					"' alt='" +
+					safe_name +
+					"' onerror='this.src=''; this.onerror=null;'>";
+			}
+			const item_el = jQuery(
+				"<div class='thumbnail-item " +
+					(file.kind === "pdf" ? "is-pdf" : "") +
+					"' data-drive-idx='" +
+					idx +
+					"'>" +
+					inner +
+					"<div class='thumbnail-badge text-primary' style='position:absolute; bottom:4px; left:4px; font-size:12px; background:rgba(255,255,255,0.8); padding:0 4px; border-radius:4px;'><i class='fa fa-cloud'></i> Drive</div><button class='thumbnail-remove' title='" +
+					__("削除") +
+					"'>&times;</button></div>"
+			);
+			item_el.find(".thumbnail-remove").on("click", (e) => {
+				e.stopPropagation();
+				this.drive_files.splice(idx, 1);
+				this.render_thumbnails();
+				this.update_start_btn();
+			});
+			this.$thumbnail_grid.append(item_el);
+		});
 
-        start_scan() {
-                const template = this.$template_select.val();
-                if (!template) {
-                        frappe.show_alert({ message: __("テンプレートを選択してください"), indicator: "orange" });
-                        return;
-                }
-                if (!this.files.length && !this.drive_files.length) {
-                        frappe.show_alert({ message: __("画像またはPDFを追加してください"), indicator: "orange" });
-                        return;
-                }
+		if (total_count > 0) {
+			this.$file_count.text(__("{0}枚 選択中", [total_count])).show();
+		} else {
+			this.$file_count.hide();
+		}
+	}
 
-                this.$start_btn.prop("disabled", true).html(
-                        '<i class="fa fa-spinner fa-spin"></i> ' + __("アップロード中...")
-                );
-                this.$scan_result.hide();
+	update_start_btn() {
+		const total_files = this.files.length + this.drive_files.length;
+		const ready = total_files > 0 && this.$template_select.val();
+		this.$start_btn.prop("disabled", !ready);
+	}
 
-                const formData = new FormData();
-                formData.append("template", template);
-                
-                this.files.forEach((f) => formData.append("files", f));
-                
-                if (this.drive_files.length > 0) {
-                        let drive_file_names = this.drive_files.map(f => f.name);
-                        formData.append("drive_files", JSON.stringify(drive_file_names));
-                }
+	start_scan() {
+		const template = this.$template_select.val();
+		if (!template) {
+			frappe.show_alert({
+				message: __("テンプレートを選択してください"),
+				indicator: "orange",
+			});
+			return;
+		}
+		if (!this.files.length && !this.drive_files.length) {
+			frappe.show_alert({
+				message: __("画像またはPDFを追加してください"),
+				indicator: "orange",
+			});
+			return;
+		}
 
-                this.$upload_progress.show();
-                const $bar = this.$upload_progress.find(".progress-bar");
-                const $text = this.$upload_progress.find(".progress-text");
+		this.$start_btn
+			.prop("disabled", true)
+			.html('<i class="fa fa-spinner fa-spin"></i> ' + __("アップロード中..."));
+		this.$scan_result.hide();
 
-                const xhr = new XMLHttpRequest();
-                xhr.open(
-                        "POST",
-                        "/api/method/lifegence_scanner.image_scanner.api.upload.batch_upload_and_scan"
-                );
-                xhr.setRequestHeader("X-Frappe-CSRF-Token", frappe.csrf_token);
+		const formData = new FormData();
+		formData.append("template", template);
+
+		this.files.forEach((f) => formData.append("files", f));
+
+		if (this.drive_files.length > 0) {
+			let drive_file_names = this.drive_files.map((f) => f.name);
+			formData.append("drive_files", JSON.stringify(drive_file_names));
+		}
+
+		this.$upload_progress.show();
+		const $bar = this.$upload_progress.find(".progress-bar");
+		const $text = this.$upload_progress.find(".progress-text");
+
+		const xhr = new XMLHttpRequest();
+		xhr.open(
+			"POST",
+			"/api/method/lifegence_scanner.image_scanner.api.upload.batch_upload_and_scan"
+		);
+		xhr.setRequestHeader("X-Frappe-CSRF-Token", frappe.csrf_token);
 
 		xhr.upload.onprogress = (e) => {
 			if (!e.lengthComputable) return;
@@ -351,9 +405,7 @@ class ScannerUpload {
 	}
 
 	on_upload_complete(result) {
-		this.$start_btn.html(
-			'<i class="fa fa-spinner fa-spin"></i> ' + __("スキャン処理中...")
-		);
+		this.$start_btn.html('<i class="fa fa-spinner fa-spin"></i> ' + __("スキャン処理中..."));
 
 		// Show scan progress
 		this.$scan_progress.show();
@@ -389,17 +441,18 @@ class ScannerUpload {
 
 		const is_success = status === "Completed" || status === "Partially Completed";
 		const indicator = is_success ? "green" : "red";
-		const status_text = {
-			Completed: __("完了"),
-			"Partially Completed": __("一部完了"),
-			Failed: __("失敗"),
-		}[status] || status;
+		const status_text =
+			{
+				Completed: __("完了"),
+				"Partially Completed": __("一部完了"),
+				Failed: __("失敗"),
+			}[status] || status;
 
 		this.$scan_result
 			.html(
 				`<span class="indicator-pill ${indicator}">${status_text}</span> ` +
-				`<a href="/app/scan-job/${encodeURIComponent(job_name)}">${job_name}</a> ` +
-				__("の結果を確認")
+					`<a href="/app/scan-job/${encodeURIComponent(job_name)}">${job_name}</a> ` +
+					__("の結果を確認")
 			)
 			.show();
 
@@ -409,7 +462,7 @@ class ScannerUpload {
 
 		// Clear files
 		this.files = [];
-                this.drive_files = []; // Store selected drive files
+		this.drive_files = []; // Store selected drive files
 		this.render_thumbnails();
 		this.update_start_btn();
 
@@ -421,10 +474,25 @@ class ScannerUpload {
 
 	_drive_file_kind(file) {
 		const mime = (file.mime_type || "").toLowerCase();
-		const ext = (file.extension || (file.file_name || "").split(".").pop() || "").toLowerCase();
+		const ext = (
+			file.extension ||
+			(file.file_name || "").split(".").pop() ||
+			""
+		).toLowerCase();
 		if (mime === "application/pdf" || ext === "pdf") return "pdf";
 		if (mime.startsWith("image/")) return "image";
-		const image_exts = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tiff", "tif", "heic", "heif"];
+		const image_exts = [
+			"jpg",
+			"jpeg",
+			"png",
+			"gif",
+			"webp",
+			"bmp",
+			"tiff",
+			"tif",
+			"heic",
+			"heif",
+		];
 		if (image_exts.includes(ext)) return "image";
 		return null;
 	}
@@ -460,7 +528,9 @@ class ScannerUpload {
 			`<div class="drive-selector">
 				<div class="drive-breadcrumb" style="margin-bottom:10px; font-size:13px;"></div>
 				<div class="drive-list" style="max-height:55vh; overflow-y:auto; border:1px solid var(--border-color); border-radius:6px;"></div>
-				<div class="drive-empty text-muted text-center" style="display:none; padding:30px;">${__("このフォルダにファイルがありません")}</div>
+				<div class="drive-empty text-muted text-center" style="display:none; padding:30px;">${__(
+					"このフォルダにファイルがありません"
+				)}</div>
 			</div>`
 		);
 
@@ -479,7 +549,9 @@ class ScannerUpload {
 				callback: (r) => {
 					if (!r.message) {
 						$list.html(
-							`<div class="text-danger text-center" style="padding:30px;">${__("読み込みに失敗しました")}</div>`
+							`<div class="text-danger text-center" style="padding:30px;">${__(
+								"読み込みに失敗しました"
+							)}</div>`
 						);
 						return;
 					}
@@ -516,9 +588,7 @@ class ScannerUpload {
 						const $row = $(
 							`<div style="${rowStyle}">
 								<i class="fa fa-folder text-warning"></i>
-								<span style="flex:1;">${frappe.utils.escape_html(
-									fo.folder_name || fo.name
-								)}</span>
+								<span style="flex:1;">${frappe.utils.escape_html(fo.folder_name || fo.name)}</span>
 								<i class="fa fa-chevron-right text-muted"></i>
 							</div>`
 						).on("click", () => load(fo.name));
@@ -540,9 +610,7 @@ class ScannerUpload {
 							`<label style="${rowStyle} margin:0;">
 								<input type="checkbox" ${checked} style="margin:0;">
 								${icon}
-								<span style="flex:1;">${frappe.utils.escape_html(
-									fi.file_name || fi.name
-								)}</span>
+								<span style="flex:1;">${frappe.utils.escape_html(fi.file_name || fi.name)}</span>
 								<span class="text-muted" style="font-size:12px;">${frappe.form.formatters.FileSize(
 									fi.file_size || 0
 								)}</span>
@@ -555,7 +623,7 @@ class ScannerUpload {
 									title: fi.file_name || fi.name,
 									kind: kind,
 									// Drive's file_url is a storage path, not a URL the browser can load
-								file_url: fi.preview_url,
+									file_url: fi.preview_url,
 								};
 							} else {
 								delete this._drive_selection[fi.name];
