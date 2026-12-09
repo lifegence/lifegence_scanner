@@ -1,0 +1,101 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-03-22 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "drive_file",
+    "file_name",
+    "status",
+    "column_break_1",
+    "result_drive_file",
+    "error_message",
+    "stats_section",
+    "token_count",
+    "cost_jpy",
+    "column_break_2",
+    "processed_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "drive_file",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Drive File",
+      "options": "File",
+      "reqd": 1
+    },
+    {
+      "fetch_from": "drive_file.file_name",
+      "fieldname": "file_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "File Name",
+      "read_only": 1
+    },
+    {
+      "default": "Pending",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Pending\nProcessing\nSuccess\nFailed\nSkipped"
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "result_drive_file",
+      "fieldtype": "Link",
+      "label": "Result File",
+      "options": "File",
+      "read_only": 1
+    },
+    {
+      "fieldname": "error_message",
+      "fieldtype": "Small Text",
+      "label": "Error Message"
+    },
+    {
+      "fieldname": "stats_section",
+      "fieldtype": "Section Break",
+      "label": "Stats"
+    },
+    {
+      "default": "0",
+      "fieldname": "token_count",
+      "fieldtype": "Int",
+      "label": "Token Count"
+    },
+    {
+      "default": "0",
+      "fieldname": "cost_jpy",
+      "fieldtype": "Currency",
+      "label": "Cost (JPY)"
+    },
+    {
+      "fieldname": "column_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "processed_at",
+      "fieldtype": "Datetime",
+      "label": "Processed At"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-11-18 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Image Scanner",
+  "name": "Scan Job Item",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 0
+}

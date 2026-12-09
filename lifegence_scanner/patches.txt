@@ -1,0 +1,1 @@
+lifegence_scanner.patches.migrate_vision_model_to_litellm

@@ -1,0 +1,225 @@
+.scanner-upload-container {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 15px;
+}
+
+.scanner-section {
+	margin-bottom: 24px;
+}
+
+.scanner-section h4 {
+	margin-bottom: 12px;
+	font-weight: 600;
+}
+
+/* Template Selection */
+.template-select {
+	font-size: 15px;
+}
+
+.template-description {
+	margin-top: 8px;
+	font-size: 13px;
+}
+
+/* Upload Zone — a <label for="scanner-file-input"> element. Marked display:block
+   so the dashed box spans the container width, and font-weight reset so it
+   doesn't inherit the label bold. */
+.upload-zone {
+	display: block;
+	position: relative;
+	width: 100%;
+	margin: 0;
+	border: 2px dashed var(--gray-400);
+	border-radius: 8px;
+	padding: 40px 20px;
+	text-align: center;
+	cursor: pointer;
+	font-weight: normal;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.upload-zone:hover,
+.upload-zone.dragover {
+	border-color: var(--primary);
+	background-color: var(--control-bg);
+}
+
+.upload-icon {
+	font-size: 48px;
+	color: var(--gray-500);
+	margin-bottom: 12px;
+}
+
+.upload-text {
+	font-size: 15px;
+	margin-bottom: 4px;
+}
+
+.upload-hint {
+	font-size: 12px;
+}
+
+/* Camera Button */
+.camera-actions {
+	margin-top: 12px;
+}
+
+.camera-btn {
+	min-height: 44px;
+	padding: 8px 16px;
+	font-size: 14px;
+}
+
+/* File Count Badge */
+.file-count-badge {
+	font-size: 12px;
+	vertical-align: middle;
+}
+
+/* Thumbnail Grid */
+.thumbnail-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	margin-top: 12px;
+}
+
+@media (min-width: 768px) {
+	.thumbnail-grid {
+		grid-template-columns: repeat(5, 1fr);
+	}
+}
+
+.thumbnail-item {
+	position: relative;
+	aspect-ratio: 1;
+	border-radius: 6px;
+	overflow: hidden;
+	background: var(--gray-100);
+}
+
+.thumbnail-item img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.thumbnail-item.is-pdf {
+	background: var(--gray-200);
+}
+
+.thumbnail-doc {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 8px;
+	gap: 6px;
+	color: var(--gray-700);
+}
+
+.thumbnail-doc .fa {
+	font-size: 36px;
+	color: #d9534f;
+}
+
+.thumbnail-doc-name {
+	font-size: 11px;
+	line-height: 1.2;
+	text-align: center;
+	word-break: break-all;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.thumbnail-remove {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.6);
+	color: #fff;
+	border: none;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 24px;
+	text-align: center;
+	padding: 0;
+}
+
+.thumbnail-remove:hover {
+	background: rgba(220, 53, 69, 0.9);
+}
+
+/* Action Section */
+.action-section {
+	position: sticky;
+	bottom: 0;
+	background: var(--card-bg);
+	padding: 16px 0;
+	z-index: 1;
+}
+
+.start-scan-btn {
+	min-height: 48px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.start-scan-btn:disabled {
+	opacity: 0.5;
+}
+
+/* Progress */
+.upload-progress-container,
+.scan-progress-container {
+	margin-bottom: 12px;
+}
+
+.progress-text,
+.scan-progress-text {
+	font-size: 13px;
+	margin-bottom: 4px;
+}
+
+.progress {
+	height: 6px;
+	border-radius: 3px;
+}
+
+/* Result */
+.scan-result {
+	margin-bottom: 12px;
+	padding: 12px;
+	border-radius: 6px;
+	background: var(--alert-bg-success);
+	border: 1px solid var(--alert-border-success);
+}
+
+.scan-result a {
+	font-weight: 600;
+}
+
+/* Mobile Touch Targets */
+@media (max-width: 767px) {
+	.scanner-upload-container {
+		padding: 10px;
+	}
+
+	.upload-zone {
+		padding: 30px 15px;
+	}
+
+	.start-scan-btn {
+		min-height: 52px;
+		font-size: 17px;
+	}
+}

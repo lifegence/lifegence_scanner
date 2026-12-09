@@ -1,0 +1,19 @@
+{
+ "app": "lifegence_scanner",
+ "bg_color": "blue",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "\u30b9\u30ad\u30e3\u30ca\u30fc",
+ "logo_url": "/assets/lifegence_scanner/images/scanner-logo.svg",
+ "link": "/app/scan-job",
+ "link_type": "External",
+ "name": "Image Scanner",
+ "owner": "Administrator",
+ "parent_icon": "",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}

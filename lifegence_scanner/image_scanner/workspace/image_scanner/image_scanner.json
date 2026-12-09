@@ -1,0 +1,108 @@
+{
+ "charts": [],
+ "content": "[]",
+ "creation": "2026-03-25 00:00:00.000000",
+ "custom_blocks": [],
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "scan",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Image Scanner",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scan Job",
+   "link_count": 0,
+   "link_to": "Scan Job",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scan Template",
+   "link_count": 0,
+   "link_to": "Scan Template",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scanner Settings",
+   "link_count": 0,
+   "link_to": "Scanner Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scan Usage Log",
+   "link_count": 0,
+   "link_to": "Scan Usage Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scan Job Item",
+   "link_count": 0,
+   "link_to": "Scan Job Item",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Scan Template Field",
+   "link_count": 0,
+   "link_to": "Scan Template Field",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-03-25 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Image Scanner",
+ "name": "Image Scanner",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 1,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Scan Job",
+   "link_to": "Scan Job",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "label": "\u30b9\u30ad\u30e3\u30f3\u5b9f\u884c",
+   "link_to": "scanner-upload",
+   "type": "Page"
+  },
+  {
+   "color": "Orange",
+   "label": "Scanner Settings",
+   "link_to": "Scanner Settings",
+   "type": "DocType"
+  }
+ ],
+ "title": "Image Scanner"
+}

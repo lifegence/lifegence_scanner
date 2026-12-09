@@ -1,0 +1,27 @@
+{
+  "content": null,
+  "creation": "2026-03-23 00:00:00.000000",
+  "docstatus": 0,
+  "doctype": "Page",
+  "idx": 0,
+  "modified": "2026-03-23 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Image Scanner",
+  "name": "scanner-upload",
+  "owner": "Administrator",
+  "page_name": "scanner-upload",
+  "roles": [
+    {
+      "role": "Scanner User"
+    },
+    {
+      "role": "Scanner Manager"
+    },
+    {
+      "role": "System Manager"
+    }
+  ],
+  "standard": "Yes",
+  "system_page": 0,
+  "title": "スキャナーアップロード"
+}

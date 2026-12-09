@@ -1,0 +1,160 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "format:STPL-{####}",
+  "creation": "2026-03-22 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "template_name",
+    "category",
+    "is_active",
+    "column_break_1",
+    "language",
+    "description",
+    "auto_tag",
+    "post_scan_action",
+    "prompt_section",
+    "system_prompt",
+    "fields_section",
+    "fields",
+    "schema_section",
+    "output_schema",
+    "column_break_2",
+    "sample_output"
+  ],
+  "fields": [
+    {
+      "fieldname": "template_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Template Name",
+      "reqd": 1
+    },
+    {
+      "default": "Custom",
+      "fieldname": "category",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Category",
+      "options": "Receipt\nBusiness Card\nMedical Form\nInvoice\nQuotation\nPurchase Order\nSales Order\nDelivery Note\nCustom"
+    },
+    {
+      "default": "1",
+      "fieldname": "is_active",
+      "fieldtype": "Check",
+      "in_list_view": 1,
+      "label": "Active"
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "Japanese",
+      "fieldname": "language",
+      "fieldtype": "Select",
+      "label": "Language",
+      "options": "Japanese\nEnglish\nAuto"
+    },
+    {
+      "fieldname": "description",
+      "fieldtype": "Small Text",
+      "label": "Description"
+    },
+    {
+      "fieldname": "auto_tag",
+      "fieldtype": "Data",
+      "label": "Auto Tag",
+      "description": "Optional. Lifegence Drive tag applied to every result file. Falls back to `category` when empty."
+    },
+    {
+      "fieldname": "post_scan_action",
+      "fieldtype": "Select",
+      "label": "Post-Scan Action",
+      "options": "\nCreate Lead\nCreate Journal Entry Draft",
+      "description": "Optional integration. \"Create Lead\" hits lifegence_crm; \"Create Journal Entry Draft\" hits JP Accounting on lifegence_jp. Safely skipped when the target app isn't installed."
+    },
+    {
+      "fieldname": "prompt_section",
+      "fieldtype": "Section Break",
+      "label": "AI Prompt"
+    },
+    {
+      "fieldname": "system_prompt",
+      "fieldtype": "Text",
+      "label": "System Prompt",
+      "reqd": 1
+    },
+    {
+      "fieldname": "fields_section",
+      "fieldtype": "Section Break",
+      "label": "Extraction Fields"
+    },
+    {
+      "fieldname": "fields",
+      "fieldtype": "Table",
+      "label": "Fields",
+      "options": "Scan Template Field"
+    },
+    {
+      "fieldname": "schema_section",
+      "fieldtype": "Section Break",
+      "label": "Output Schema"
+    },
+    {
+      "fieldname": "output_schema",
+      "fieldtype": "Code",
+      "label": "Output Schema (JSON)",
+      "options": "JSON"
+    },
+    {
+      "fieldname": "column_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "sample_output",
+      "fieldtype": "Code",
+      "label": "Sample Output",
+      "options": "JSON"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-11-18 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Image Scanner",
+  "name": "Scan Template",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "read": 1,
+      "role": "Scanner Manager",
+      "write": 1
+    },
+    {
+      "read": 1,
+      "role": "Scanner User"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "template_name",
+  "track_changes": 1
+}

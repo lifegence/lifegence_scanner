@@ -1,0 +1,194 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "creation": "2026-03-22 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "vision_provider_section",
+    "gateway_url",
+    "gateway_api_key",
+    "vision_model",
+    "vision_model_help",
+    "limits_section",
+    "max_concurrent_scans",
+    "max_image_size_mb",
+    "column_break_3",
+    "retry_count",
+    "upload_section",
+    "default_team",
+    "default_upload_folder",
+    "cost_tracking_section",
+    "enable_cost_tracking",
+    "column_break_4",
+    "monthly_budget_jpy",
+    "pricing_section",
+    "input_cost_per_mtok",
+    "output_cost_per_mtok",
+    "advanced_section",
+    "queue_timeout"
+  ],
+  "fields": [
+    {
+      "fieldname": "vision_provider_section",
+      "fieldtype": "Section Break",
+      "label": "Vision AI Settings"
+    },
+    {
+      "fieldname": "gateway_url",
+      "fieldtype": "Data",
+      "label": "AI Gateway URL",
+      "options": "URL",
+      "description": "OpenAI-compatible gateway such as a LiteLLM proxy (e.g. https://ai-gateway.example.com). On Lifegence Cloud, the Lifegence AI Gateway."
+    },
+    {
+      "fieldname": "gateway_api_key",
+      "fieldtype": "Password",
+      "label": "AI Gateway API Key",
+      "depends_on": "gateway_url"
+    },
+    {
+      "default": "gemini/gemini-2.0-flash",
+      "fieldname": "vision_model",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Vision Model",
+      "reqd": 1,
+      "description": "LiteLLM model identifier (e.g. gemini/gemini-2.0-flash, openai/gpt-4o, anthropic/claude-sonnet-4-5-20250929)"
+    },
+    {
+      "fieldname": "vision_model_help",
+      "fieldtype": "HTML",
+      "options": "<p class=\"text-muted small\">Vision calls go to the AI gateway above. Provider API keys (Google, OpenAI and others) are managed in the gateway, not here.</p>"
+    },
+    {
+      "fieldname": "limits_section",
+      "fieldtype": "Section Break",
+      "label": "Processing Limits"
+    },
+    {
+      "default": "3",
+      "fieldname": "max_concurrent_scans",
+      "fieldtype": "Int",
+      "label": "Max Concurrent Scans"
+    },
+    {
+      "default": "20",
+      "fieldname": "max_image_size_mb",
+      "fieldtype": "Int",
+      "label": "Max Image Size (MB)"
+    },
+    {
+      "fieldname": "column_break_3",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "2",
+      "fieldname": "retry_count",
+      "fieldtype": "Int",
+      "label": "Retry Count"
+    },
+    {
+      "fieldname": "upload_section",
+      "fieldtype": "Section Break",
+      "label": "Upload Settings"
+    },
+    {
+      "fieldname": "default_team",
+      "fieldtype": "Link",
+      "label": "Default Team",
+      "options": "Drive Team",
+      "description": "Lifegence Drive team scans are saved to when no folder is given. Leave empty for each user's personal team."
+    },
+    {
+      "description": "Lifegence Drive folder that per-upload folders are created in. Leave empty for the Default Team's home folder.",
+      "fieldname": "default_upload_folder",
+      "fieldtype": "Link",
+      "label": "Default Upload Folder",
+      "options": "File"
+    },
+    {
+      "fieldname": "cost_tracking_section",
+      "fieldtype": "Section Break",
+      "label": "Cost Tracking"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable_cost_tracking",
+      "fieldtype": "Check",
+      "label": "Enable Cost Tracking"
+    },
+    {
+      "fieldname": "column_break_4",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "description": "0 = unlimited",
+      "fieldname": "monthly_budget_jpy",
+      "fieldtype": "Currency",
+      "label": "Monthly Budget (JPY)"
+    },
+    {
+      "fieldname": "pricing_section",
+      "fieldtype": "Section Break",
+      "label": "Pricing (per 1M tokens, JPY)",
+      "description": "Used for local cost estimation. LiteLLM gateway provides authoritative cost tracking via callbacks."
+    },
+    {
+      "default": "0",
+      "description": "Cost per 1M input tokens (JPY). 0 = use built-in defaults for known models.",
+      "fieldname": "input_cost_per_mtok",
+      "fieldtype": "Float",
+      "label": "Input Cost"
+    },
+    {
+      "default": "0",
+      "description": "Cost per 1M output tokens (JPY). 0 = use built-in defaults for known models.",
+      "fieldname": "output_cost_per_mtok",
+      "fieldtype": "Float",
+      "label": "Output Cost"
+    },
+    {
+      "fieldname": "advanced_section",
+      "fieldtype": "Section Break",
+      "label": "Advanced"
+    },
+    {
+      "default": "3600",
+      "description": "Background job timeout in seconds",
+      "fieldname": "queue_timeout",
+      "fieldtype": "Int",
+      "label": "Queue Timeout (seconds)"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "issingle": 1,
+  "links": [],
+  "modified": "2026-11-18 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Image Scanner",
+  "name": "Scanner Settings",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "print": 1,
+      "read": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "read": 1,
+      "role": "Scanner Manager",
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 0
+}

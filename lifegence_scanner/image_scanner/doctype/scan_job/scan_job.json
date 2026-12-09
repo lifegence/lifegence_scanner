@@ -1,0 +1,242 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "autoname": "format:SCJ-{YYYY}-{#####}",
+  "creation": "2026-03-22 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "job_name",
+    "template",
+    "status",
+    "column_break_1",
+    "source_path",
+    "select_from_drive",
+    "source_file",
+    "source_folder",
+    "output_folder",
+    "items_section",
+    "items",
+    "progress_section",
+    "total_images",
+    "processed_count",
+    "column_break_2",
+    "success_count",
+    "error_count",
+    "column_break_3",
+    "progress_percent",
+    "timing_section",
+    "started_at",
+    "column_break_4",
+    "completed_at",
+    "cost_section",
+    "total_cost_jpy",
+    "error_section",
+    "error_log"
+  ],
+  "fields": [
+    {
+      "fieldname": "job_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Job Name",
+      "reqd": 1
+    },
+    {
+      "fieldname": "template",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Template",
+      "options": "Scan Template",
+      "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Draft\nQueued\nProcessing\nCompleted\nPartially Completed\nFailed\nCancelled"
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "source_path",
+      "fieldtype": "Data",
+      "label": "Source Path",
+      "description": "Paste Drive path here or use Select button"
+    },
+    {
+      "fieldname": "select_from_drive",
+      "fieldtype": "Button",
+      "label": "Select from Drive"
+    },
+    {
+      "fieldname": "source_file",
+      "fieldtype": "Link",
+      "label": "Source File (Single File Scan)",
+      "options": "File",
+      "read_only": 1,
+      "depends_on": "eval:doc.source_file"
+    },
+    {
+      "fieldname": "source_folder",
+      "fieldtype": "Link",
+      "label": "Source Folder",
+      "options": "File",
+      "description": "Lifegence Drive folder (File with is_folder=1)."
+    },
+    {
+      "description": "Lifegence Drive folder (File with is_folder=1). Leave empty to use the Source Folder.",
+      "fieldname": "output_folder",
+      "fieldtype": "Link",
+      "label": "Output Folder",
+      "options": "File"
+    },
+    {
+      "fieldname": "items_section",
+      "fieldtype": "Section Break",
+      "label": "Scan Items"
+    },
+    {
+      "fieldname": "items",
+      "fieldtype": "Table",
+      "label": "Items",
+      "options": "Scan Job Item"
+    },
+    {
+      "fieldname": "progress_section",
+      "fieldtype": "Section Break",
+      "label": "Progress"
+    },
+    {
+      "default": "0",
+      "fieldname": "total_images",
+      "fieldtype": "Int",
+      "label": "Total Images",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "processed_count",
+      "fieldtype": "Int",
+      "label": "Processed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_2",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "success_count",
+      "fieldtype": "Int",
+      "label": "Success",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "error_count",
+      "fieldtype": "Int",
+      "label": "Errors",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_3",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "progress_percent",
+      "fieldtype": "Percent",
+      "label": "Progress",
+      "read_only": 1
+    },
+    {
+      "fieldname": "timing_section",
+      "fieldtype": "Section Break",
+      "label": "Timing"
+    },
+    {
+      "fieldname": "started_at",
+      "fieldtype": "Datetime",
+      "label": "Started At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_4",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "completed_at",
+      "fieldtype": "Datetime",
+      "label": "Completed At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cost_section",
+      "fieldtype": "Section Break",
+      "label": "Cost"
+    },
+    {
+      "default": "0",
+      "fieldname": "total_cost_jpy",
+      "fieldtype": "Currency",
+      "label": "Total Cost (JPY)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "error_section",
+      "fieldtype": "Section Break",
+      "collapsible": 1,
+      "label": "Error Log"
+    },
+    {
+      "fieldname": "error_log",
+      "fieldtype": "Long Text",
+      "label": "Error Log",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-11-18 18:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Image Scanner",
+  "name": "Scan Job",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "read": 1,
+      "role": "Scanner Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "read": 1,
+      "role": "Scanner User"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "job_name",
+  "track_changes": 1
+}

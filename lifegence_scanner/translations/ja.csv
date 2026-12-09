@@ -1,0 +1,73 @@
+Scanner Settings,スキャナー設定
+Scan Template,スキャンテンプレート
+Scan Template Field,スキャンテンプレートフィールド
+Scan Job,スキャンジョブ
+Scan Job Item,スキャンジョブアイテム
+Scan Usage Log,スキャン使用ログ
+Image Scanner,画像スキャナー
+Vision AI Provider,Vision AIプロバイダー
+Gemini Model,Geminiモデル
+OpenAI Model,OpenAIモデル
+Gemini API Key,Gemini APIキー
+OpenAI API Key,OpenAI APIキー
+Max Concurrent Scans,最大同時処理数
+Max Image Size (MB),最大画像サイズ(MB)
+Retry Count,リトライ回数
+Monthly Budget (JPY),月額予算(円)
+Enable Cost Tracking,コスト追跡
+Template Name,テンプレート名
+Category,カテゴリ
+System Prompt,AIプロンプト
+Output Schema,出力スキーマ
+Sample Output,サンプル出力
+Language,言語
+Job Name,ジョブ名
+Source Folder,ソースフォルダ
+Output Folder,出力フォルダ
+Status,ステータス
+Total Images,画像数
+Processed Count,処理済み
+Success Count,成功
+Error Count,エラー
+Progress,進捗率
+Started At,開始日時
+Completed At,完了日時
+Total Cost (JPY),合計コスト(円)
+Error Log,エラーログ
+Drive File,画像ファイル
+File Name,ファイル名
+Result File,結果ファイル
+Error Message,エラーメッセージ
+Token Count,トークン数
+Cost (JPY),コスト(円)
+Processed At,処理日時
+Provider,プロバイダー
+Model,モデル
+Input Tokens,入力トークン
+Output Tokens,出力トークン
+Image Size (bytes),画像サイズ
+Receipt,レシート
+Business Card,名刺
+Medical Form,医療書類
+Invoice,請求書
+Custom,カスタム
+Draft,下書き
+Queued,キュー待ち
+Processing,処理中
+Completed,完了
+Partially Completed,一部完了
+Failed,失敗
+Cancelled,キャンセル
+Pending,待機中
+Success,成功
+Skipped,スキップ
+Japanese,日本語
+English,英語
+Auto,自動
+AI Gateway URL,AI ゲートウェイの URL
+AI Gateway API Key,AI ゲートウェイの API キー
+Set the AI gateway URL in Scanner Settings,スキャナー設定で AI ゲートウェイの URL を設定してください
+"OpenAI-compatible gateway such as a LiteLLM proxy (e.g. https://ai-gateway.example.com). On Lifegence Cloud, the Lifegence AI Gateway.","LiteLLM などの OpenAI 互換のゲートウェイ（例：https://ai-gateway.example.com）。Lifegence Cloud では Lifegence AI Gateway を指定します。"
+Skipped:,スキップ:
+"None of the selected jobs are in a deletable state (Draft / Failed / Partially Completed / Cancelled).",選択したジョブに削除できる状態のもの（下書き／失敗／一部完了／キャンセル）がありません。
+"This will delete the Scan Job and move its files to Drive's trash:<br><ul><li>Scan Job: <b>{0}</b></li><li>Source files in Drive: <b>{1}</b></li><li>Result files in Drive: <b>{2}</b></li></ul>The Scan Job cannot be restored. The files can be restored from Drive's trash.",スキャンジョブを削除し、関連するファイルを Drive のごみ箱に移します。<br><ul><li>スキャンジョブ：<b>{0}</b></li><li>Drive の元ファイル：<b>{1}</b></li><li>Drive の結果ファイル：<b>{2}</b></li></ul>スキャンジョブは元に戻せません。ファイルは Drive のごみ箱から戻せます。

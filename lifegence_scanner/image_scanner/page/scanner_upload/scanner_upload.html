@@ -1,0 +1,61 @@
+<div class="scanner-upload-container">
+        <!-- Section 1: Template Selection -->
+        <div class="scanner-section template-section">
+                <h4>{{ __("スキャンテンプレート") }}</h4>
+                <select class="form-control template-select">
+                        <option value="">{{ __("テンプレートを選択...") }}</option>
+                </select>
+                <p class="template-description text-muted"></p>
+        </div>
+
+        <!-- Section 2: Upload Zone -->
+        <div class="scanner-section upload-section">
+                <h4>{{ __("画像 / PDF") }} <span class="file-count-badge badge badge-secondary" style="display:none;"></span></h4>
+
+                <label class="upload-zone" for="scanner-file-input">
+                        <div class="upload-zone-content">
+                                <i class="fa fa-cloud-upload upload-icon"></i>
+                                <p class="upload-text">{{ __("画像・PDFをドラッグ＆ドロップ、またはクリックして選択") }}</p>
+                                <p class="text-muted upload-hint">{{ __("PNG, JPG, WEBP, HEIC, PDF など") }}</p>
+                        </div>
+                </label>
+                <input id="scanner-file-input" type="file" class="file-input" multiple
+                        accept="image/*,application/pdf,.pdf" style="display:none;">
+
+                <div class="camera-actions" style="display: flex; gap: 8px;">
+                        <button class="btn btn-default btn-sm camera-btn">
+                                <i class="fa fa-camera"></i> {{ __("カメラで撮影") }}
+                        </button>
+                        <input type="file" class="camera-input" accept="image/*" capture="environment" style="display:none;">
+                        
+                        <button class="btn btn-default btn-sm select-drive-btn">
+                                <i class="fa fa-folder-open"></i> {{ __("ドライブから選択") }}
+                        </button>
+                </div>
+
+                <div class="thumbnail-grid"></div>
+        </div>
+
+        <!-- Section 3: Action Bar -->
+        <div class="scanner-section action-section">
+                <div class="upload-progress-container" style="display:none;">
+                        <p class="progress-text text-muted"></p>
+                        <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width:0%"></div>
+                        </div>
+                </div>
+
+                <div class="scan-progress-container" style="display:none;">
+                        <p class="scan-progress-text text-muted"></p>
+                        <div class="progress">
+                                <div class="progress-bar progress-bar-success scan-progress-bar" role="progressbar" style="width:0%"></div>
+                        </div>
+                </div>
+
+                <div class="scan-result" style="display:none;"></div>
+
+                <button class="btn btn-primary btn-lg btn-block start-scan-btn" disabled>
+                        <i class="fa fa-bolt"></i> {{ __("スキャン開始") }}
+                </button>
+        </div>
+</div>
