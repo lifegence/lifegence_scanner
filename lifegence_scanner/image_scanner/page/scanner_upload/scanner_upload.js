@@ -283,7 +283,7 @@ class ScannerUpload {
 			} else {
 				inner =
 					"<img src='" +
-					file.file_url +
+					frappe.utils.escape_html(file.file_url) +
 					"' alt='" +
 					safe_name +
 					"' onerror='this.src=''; this.onerror=null;'>";
