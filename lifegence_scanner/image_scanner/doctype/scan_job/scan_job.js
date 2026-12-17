@@ -170,7 +170,9 @@ class DriveSelectorDialog {
 		let breadcrumb_html = `<div style="margin-bottom: 15px; font-weight: bold;">`;
 		this.breadcrumbs.forEach((bc, idx) => {
 			if (idx > 0) breadcrumb_html += ` / `;
-			breadcrumb_html += `<a href="#" class="drive-bc" data-idx="${idx}">${bc.label}</a>`;
+			breadcrumb_html += `<a href="#" class="drive-bc" data-idx="${idx}">${frappe.utils.escape_html(
+				bc.label
+			)}</a>`;
 		});
 		breadcrumb_html += `</div>`;
 
@@ -203,14 +205,17 @@ class DriveSelectorDialog {
 
 				nodes.forEach((node) => {
 					let icon = node.is_file ? "file" : "folder";
+					// Drive titles are user-controlled: escape before putting them into HTML.
+					let value = frappe.utils.escape_html(node.value);
+					let title = frappe.utils.escape_html(node.title);
 					let item = $(`
                                                 <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center drive-item"
-                                                   data-value="${node.value}" data-is-file="${
+                                                   data-value="${value}" data-is-file="${
 						node.is_file
-					}" data-title="${node.title}">
+					}" data-title="${title}">
                                                         <span>
                                                                 <i class="fa fa-${icon} text-muted mr-2"></i>
-                                                                ${node.title}
+                                                                ${title}
                                                         </span>
                                                         ${
 															node.is_file
