@@ -24,34 +24,43 @@ def dispatch_post_scan(
 	*,
 	template,
 	drive_file_name: str,
-	result_data: dict,
+	result_data: dict | list,
 	source_file_name: str,
 ) -> None:
-	"""Route to the handler picked by the template."""
+	"""Route to the handler picked by the template, once for each document in the picture."""
 	action = (getattr(template, "post_scan_action", None) or "").strip()
 	if not action:
 		return
 
-	if action == "Create Lead":
-		_create_lead_from_business_card(
-			template=template,
-			drive_file_name=drive_file_name,
-			result_data=result_data,
-			source_file_name=source_file_name,
-		)
-	elif action == "Create Journal Entry Draft":
-		_create_journal_entry_draft(
-			template=template,
-			drive_file_name=drive_file_name,
-			result_data=result_data,
-			source_file_name=source_file_name,
-		)
-	else:
+	handler = {
+		"Create Lead": _create_lead_from_business_card,
+		"Create Journal Entry Draft": _create_journal_entry_draft,
+	}.get(action)
+	if not handler:
 		# Unknown action — log and continue. Don't raise so a template
 		# with a stale value doesn't break the whole scan.
 		frappe.log_error(
 			title=f"Unknown post_scan_action: {action!r}",
 		)
+		return
+
+	documents = result_data if isinstance(result_data, list) else [result_data]
+	for number, document in enumerate(documents, start=1):
+		# One that cannot be registered must not take the others in the picture with it
+		savepoint = f"post_scan_{number}"
+		frappe.db.savepoint(savepoint)
+		try:
+			handler(
+				template=template,
+				drive_file_name=drive_file_name,
+				result_data=document,
+				source_file_name=source_file_name,
+			)
+		except Exception:
+			frappe.db.rollback(save_point=savepoint)
+			frappe.log_error(
+				title=f"{action} failed: document {number} of {len(documents)} in {source_file_name}"[:140]
+			)
 
 
 # ---------------------------------------------------------------------------
@@ -96,7 +105,7 @@ def _create_lead_from_business_card(
 		return
 
 	# Be lenient about field names — Vision AI templates differ.
-	lead_name = _pick(result_data, "name", "full_name", "氏名", "name_full")
+	lead_name = _pick(result_data, "person_name", "name", "full_name", "氏名", "name_full")
 	company = _pick(result_data, "company", "company_name", "会社名", "organization")
 	email = _pick(result_data, "email", "email_id", "メールアドレス")
 	phone = _pick(result_data, "phone", "phone_number", "電話番号", "tel")

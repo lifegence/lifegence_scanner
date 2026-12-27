@@ -26,6 +26,29 @@ class TestParseJson(TestCase):
 		self.assertEqual(gateway.parse_json('```json\n{"a": 2}\n```'), {"a": 2})
 		self.assertEqual(gateway.parse_json('Here it is: {"a": 3} done'), {"a": 3})
 		self.assertIsNone(gateway.parse_json("no json here"))
+		self.assertIsNone(gateway.parse_json(None))
+
+	def test_a_list_of_documents(self):
+		cards = [{"n": 1, "tags": ["a]", "{b"]}, {"n": 2}]
+		plain = json.dumps(cards)
+		for reply in (
+			plain,
+			f"```json\n{plain}\n```",
+			f"結果です：\n{plain}",
+			f"[2 cards] Found:\n```json\n{plain}\n```\nTwo {{cards}} were found [1].",
+		):
+			self.assertEqual(gateway.parse_json(reply), cards, reply)
+		self.assertEqual(gateway.parse_json("[]"), [])
+
+	def test_a_part_is_not_taken_for_the_whole(self):
+		for reply in (
+			'[{"n": 1}, {"n": 2}, {"n',
+			'Here: [{"n": 1}, {"n": 2}',
+			'{"items": [{"n": 1}, {"n": 2}',
+			'{"n": 1}\n{"n": 2}',
+			'```json\n{"n": 1}\n```\n```json\n{"n": 2}\n```',
+		):
+			self.assertIsNone(gateway.parse_json(reply), reply)
 
 
 class TestVisionCompletion(TestCase):
@@ -44,7 +67,7 @@ class TestVisionCompletion(TestCase):
 		self.assertEqual(url, "https://gw.example.com/v1/chat/completions")
 		self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer secret")
 		self.assertEqual(body["model"], "gemini/gemini-2.5-flash")
-		self.assertEqual(body["response_format"], {"type": "json_object"})
+		self.assertNotIn("response_format", body)  # JSON mode would forbid a list
 		image = body["messages"][0]["content"][1]["image_url"]["url"]
 		self.assertEqual(image, "data:image/png;base64," + base64.b64encode(b"\x89PNG").decode())
 		self.assertEqual(result["data"], {"total": 1080})
