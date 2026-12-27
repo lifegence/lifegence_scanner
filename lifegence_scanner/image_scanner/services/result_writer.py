@@ -28,7 +28,7 @@ def resolve_output_folder(output_folder: str | None = None) -> str:
 
 def save_scan_result(
 	source_file_name: str,
-	result_data: dict,
+	result_data: dict | list,
 	output_folder: str | None = None,
 	template=None,
 ) -> dict:

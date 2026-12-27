@@ -30,7 +30,7 @@ _FALLBACK_PRICING = (0.50 * _JPY_PER_USD, 2.00 * _JPY_PER_USD)
 @dataclass
 class VisionResult:
 	success: bool
-	data: dict | None = None
+	data: dict | list | None = None
 	raw_text: str = ""
 	input_tokens: int = 0
 	output_tokens: int = 0
@@ -52,7 +52,7 @@ def _get_pricing(model: str) -> tuple[float, float]:
 
 
 def analyze_image(image_bytes: bytes, mime_type: str, prompt: str, connection=None) -> VisionResult:
-	"""Ask the model for a JSON object about one image.
+	"""Ask the model for JSON about one image, in the shape the template describes.
 
 	Worker threads pass the ``connection`` their parent got from ``gateway.connect()``.
 	"""

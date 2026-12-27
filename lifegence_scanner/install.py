@@ -148,7 +148,8 @@ def _create_default_templates():
 			"language": "Japanese",
 			"description": "名刺のOCR読み取り",
 			"system_prompt": (
-				"この画像は名刺です。以下の情報を正確に読み取ってください。\n"
+				"この画像には1枚または複数枚の名刺が写っています。"
+				"写っているすべての名刺の情報を正確に読み取り、1枚だけのときも配列で返してください。\n"
 				"日本語と英語の両方が記載されている場合は日本語を優先してください。\n"
 				"読み取れない項目はnullにしてください。"
 			),
@@ -167,29 +168,42 @@ def _create_default_templates():
 			],
 			"output_schema": json.dumps(
 				{
-					"type": "object",
-					"properties": {
-						"person_name": {"type": ["string", "null"]},
-						"company": {"type": ["string", "null"]},
-						"title": {"type": ["string", "null"]},
-						"phone": {"type": ["string", "null"]},
-						"email": {"type": ["string", "null"]},
-						"address": {"type": ["string", "null"]},
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"person_name": {"type": ["string", "null"]},
+							"company": {"type": ["string", "null"]},
+							"title": {"type": ["string", "null"]},
+							"phone": {"type": ["string", "null"]},
+							"email": {"type": ["string", "null"]},
+							"address": {"type": ["string", "null"]},
+						},
+						"required": ["person_name", "company"],
 					},
-					"required": ["person_name", "company"],
 				},
 				ensure_ascii=False,
 				indent=2,
 			),
 			"sample_output": json.dumps(
-				{
-					"person_name": "田中 太郎",
-					"company": "株式会社ライフジェンス",
-					"title": "代表取締役",
-					"phone": "03-1234-5678",
-					"email": "tanaka@example.com",
-					"address": "東京都渋谷区...",
-				},
+				[
+					{
+						"person_name": "田中 太郎",
+						"company": "株式会社ライフジェンス",
+						"title": "代表取締役",
+						"phone": "03-1234-5678",
+						"email": "tanaka@example.com",
+						"address": "東京都渋谷区...",
+					},
+					{
+						"person_name": "鈴木 花子",
+						"company": "サンプル商事株式会社",
+						"title": None,
+						"phone": "06-1234-5678",
+						"email": "suzuki@example.com",
+						"address": None,
+					},
+				],
 				ensure_ascii=False,
 				indent=2,
 			),

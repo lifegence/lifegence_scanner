@@ -24,6 +24,7 @@ TIMEOUT = 180
 # Long structured documents (passbooks, transaction lists, multi-row receipts) can exceed 4k output tokens and get
 # truncated mid-JSON. 16k gives ample headroom while capping cost.
 MAX_OUTPUT_TOKENS = 16384
+JSON_START = r"\[\s*\{|\{\s*[\"}]"  # of an object, or of a list of objects
 AGENT = "Lifegence"  # the agent of Lifegence Cloud; elsewhere Flow's own assistant
 
 
@@ -126,7 +127,8 @@ async def _ask_flow(flow: dict, prompt: str, image_bytes: bytes, mime_type: str)
 	)
 	request = ModelRequest(
 		messages=[UserMessage(content=[TextContent(text=prompt), picture])],
-		system_prompt="You read pictures of documents. Answer with one JSON object and nothing else.",
+		system_prompt="You read pictures of documents. Answer with one JSON value in the shape the request "
+		"describes, an object or a list, and nothing else.",
 		stream=False,
 		max_output_tokens=MAX_OUTPUT_TOKENS,
 		resolve_attachment=lambda _id: image_bytes,
@@ -151,19 +153,24 @@ def _result(text: str, tokens_in: int, tokens_out: int) -> dict:
 
 
 def parse_json(text: str):
-	"""Parse a JSON object from a model reply (plain, fenced or embedded). None if it fails."""
-	for candidate in (text, *re.findall(r"```(?:json)?\s*\n?(.*?)\n?```", text, re.DOTALL)):
-		try:
-			return json.loads(candidate)
-		except json.JSONDecodeError, TypeError:
-			pass
-	match = re.search(r"\{.*\}", text or "", re.DOTALL)
-	if match:
-		try:
-			return json.loads(match.group(0))
-		except json.JSONDecodeError:
-			pass
-	return None
+	"""The JSON object, or list of objects, in a model's reply (plain, fenced or between words). None if it fails.
+
+	A reply that was cut off, or that holds several separate objects, fails: taking the part that can be read would
+	lose documents without anybody noticing.
+	"""
+	text = text or ""
+	try:
+		return json.loads(text)
+	except json.JSONDecodeError:
+		pass
+	start = re.search(JSON_START, text)
+	if not start:
+		return None
+	try:
+		data, end = json.JSONDecoder().raw_decode(text, start.start())
+	except json.JSONDecodeError:
+		return None
+	return None if re.search(JSON_START, text[end:]) else data
 
 
 def vision_completion_json(
@@ -176,7 +183,10 @@ def vision_completion_json(
 	temperature: float = 0.1,
 	max_tokens: int = MAX_OUTPUT_TOKENS,
 ) -> dict:
-	"""Send one image and a prompt, ask for a JSON object, and return data, raw text and tokens."""
+	"""Send one image and a prompt, return data, raw text and tokens.
+
+	JSON mode is not asked for: it allows an object only, and a template may want a list.
+	"""
 	image = f"data:{mime_type};base64,{base64.b64encode(image_bytes).decode()}"
 	content = [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": image}}]
 	response = requests.post(
@@ -186,7 +196,6 @@ def vision_completion_json(
 			"model": model,
 			"temperature": temperature,
 			"max_tokens": max_tokens,
-			"response_format": {"type": "json_object"},
 			"messages": [{"role": "user", "content": content}],
 		},
 		timeout=TIMEOUT,
