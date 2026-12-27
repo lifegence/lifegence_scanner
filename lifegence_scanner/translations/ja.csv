@@ -71,3 +71,8 @@ Set the AI gateway URL in Scanner Settings,スキャナー設定で AI ゲート
 Skipped:,スキップ:
 "None of the selected jobs are in a deletable state (Draft / Failed / Partially Completed / Cancelled).",選択したジョブに削除できる状態のもの（下書き／失敗／一部完了／キャンセル）がありません。
 "This will delete the Scan Job and move its files to Drive's trash:<br><ul><li>Scan Job: <b>{0}</b></li><li>Source files in Drive: <b>{1}</b></li><li>Result files in Drive: <b>{2}</b></li></ul>The Scan Job cannot be restored. The files can be restored from Drive's trash.",スキャンジョブを削除し、関連するファイルを Drive のごみ箱に移します。<br><ul><li>スキャンジョブ：<b>{0}</b></li><li>Drive の元ファイル：<b>{1}</b></li><li>Drive の結果ファイル：<b>{2}</b></li></ul>スキャンジョブは元に戻せません。ファイルは Drive のごみ箱から戻せます。
+Read a picture with AI,AIで画像を読み取る
+File: {0},ファイル：{0}
+Template: {0},テンプレート：{0}
+The picture is sent to the AI as it is: names and numbers in it are not masked.,画像はそのままAIに送られます。画像の中の氏名や番号は伏せられません。
+Afterwards: {0},読み取った後の処理：{0}

@@ -20,6 +20,9 @@ def after_install():
 def after_migrate():
 	"""Idempotent re-seed so new templates ship in already-installed sites."""
 	_create_trade_templates()
+	from lifegence_scanner import flow_setup
+
+	flow_setup.sync()
 	frappe.db.commit()  # nosemgrep
 
 
