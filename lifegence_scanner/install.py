@@ -20,6 +20,9 @@ def after_install():
 def after_migrate():
 	"""Idempotent re-seed so new templates ship in already-installed sites."""
 	_create_trade_templates()
+	from lifegence_scanner import flow_setup
+
+	flow_setup.sync()
 	frappe.db.commit()  # nosemgrep
 
 
@@ -41,8 +44,7 @@ def _init_scanner_settings():
 	"""Initialize Scanner Settings with defaults."""
 	frappe.reload_doc("image_scanner", "doctype", "scanner_settings")
 	settings = frappe.get_single("Scanner Settings")
-	if not settings.vision_model:
-		settings.vision_model = "gemini/gemini-2.0-flash"
+	if not settings.max_concurrent_scans:
 		settings.max_concurrent_scans = 3
 		settings.max_image_size_mb = 20
 		settings.retry_count = 2

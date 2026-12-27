@@ -37,6 +37,10 @@ class ScannerTestCase(DriveTestCase):
 		frappe.get_doc("User", OWNER).add_roles("Scanner User", "Scanner Manager")
 		frappe.set_user(OWNER)
 		self.template = ensure_test_template()
+		# the calls to the model are stubbed, so the site needs none
+		model = patch("lifegence_scanner.image_scanner.services.gateway.connect")
+		model.start()
+		self.addCleanup(model.stop)
 		frappe.db.set_value("Scan Template", self.template, "auto_tag", "スキャンテスト")
 
 

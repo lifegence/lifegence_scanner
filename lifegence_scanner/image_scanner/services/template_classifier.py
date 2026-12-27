@@ -73,7 +73,7 @@ def _detect_category(image_bytes: bytes, mime_type: str) -> str | None:
 	try:
 		payload = json.loads(text)
 		category = (payload.get("category") or "").strip()
-	except (json.JSONDecodeError, AttributeError):
+	except json.JSONDecodeError, AttributeError:
 		category = text
 
 	# Normalize loose casing back onto the canonical Select option.

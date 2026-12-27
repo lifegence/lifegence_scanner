@@ -8,14 +8,19 @@ DocType: folders have `is_folder=1`, every entry belongs to a Drive Team
 (`team`) and points at its parent through `folder`. Trashed entries keep
 their row with `status="Trashed"`.
 
+Only Drive-managed entries (rows with a `team`) count: Frappe's own folders
+such as "Home" and plain site attachments are not Drive files.
+
 Callers pass and receive `File` names only; the helpers here check Drive
 access for the session user.
 """
 
 from __future__ import annotations
 
+import io
 import mimetypes
 import os
+import re
 import uuid
 
 import frappe
@@ -52,7 +57,7 @@ def home_folder(team: str) -> str:
 
 
 def get_folder(name: str) -> frappe._dict | None:
-	"""An active folder by `File` name, or None."""
+	"""An active Drive folder by `File` name, or None (site folders like "Home" don't count)."""
 	if not name:
 		return None
 	row = frappe.db.get_value(
@@ -61,7 +66,7 @@ def get_folder(name: str) -> frappe._dict | None:
 		["name", "file_name", "folder", "team", "is_folder", "status"],
 		as_dict=True,
 	)
-	if not row or not row.is_folder or row.status != STATUS_ACTIVE:
+	if not row or not row.is_folder or not row.team or row.status != STATUS_ACTIVE:
 		return None
 	return row
 
@@ -69,7 +74,13 @@ def get_folder(name: str) -> frappe._dict | None:
 def find_child_folder(title: str, parent: str) -> str | None:
 	return frappe.db.get_value(
 		"File",
-		{"file_name": title, "folder": parent, "is_folder": 1, "status": STATUS_ACTIVE},
+		{
+			"file_name": title,
+			"folder": parent,
+			"is_folder": 1,
+			"status": STATUS_ACTIVE,
+			"team": ["is", "set"],
+		},
 		"name",
 	)
 
@@ -124,7 +135,11 @@ def find_folder_by_title(title: str, team: str | None = None) -> str | None:
 
 
 def get_file(name: str) -> frappe._dict | None:
-	"""An active, non-folder `File` row with the fields the scanner uses, or None."""
+	"""An active Drive file (not a folder) with the fields the scanner uses, or None.
+
+	Site files without a team (e.g. public /files/ attachments) are not Drive
+	files; Drive's storage layer can't read them, so they're rejected here.
+	"""
 	if not name:
 		return None
 	row = frappe.db.get_value(
@@ -133,18 +148,58 @@ def get_file(name: str) -> frappe._dict | None:
 		["name", "file_name", "file_url", "file_size", "mime_type", "folder", "team", "is_folder", "status"],
 		as_dict=True,
 	)
-	if not row or row.is_folder or row.status != STATUS_ACTIVE:
+	if not row or row.is_folder or not row.team or row.status != STATUS_ACTIVE:
 		return None
 	return row
 
 
-def can_read(name: str, user: str | None = None) -> bool:
+def _has_permission(name: str, ptype: str, user: str | None = None) -> bool:
 	from lifegence_drive.api.permissions import user_has_permission
 
 	try:
-		return bool(user_has_permission(name, "read", user=user))
+		return bool(user_has_permission(name, ptype, user=user))
 	except frappe.DoesNotExistError:
 		return False
+
+
+def can_read(name: str, user: str | None = None) -> bool:
+	return _has_permission(name, "read", user)
+
+
+def can_upload(name: str, user: str | None = None) -> bool:
+	"""Whether the user may add files to the folder `name`."""
+	return _has_permission(name, "upload", user)
+
+
+def require_upload(folder: str) -> None:
+	"""Throw unless `folder` is a Drive folder the user can add files to.
+
+	Call before spending anything on Vision AI, so a scan can't be billed and
+	then fail when its results can't be saved.
+	"""
+	if not get_folder(folder):
+		frappe.throw(_("Drive folder {0} not found.").format(folder))
+	if not can_upload(folder):
+		frappe.throw(
+			_("You can't save files to this Drive folder. Ask its owner for upload access."),
+			frappe.PermissionError,
+		)
+
+
+_UNSAFE_NAME_CHARS = re.compile(r"[\x00-\x1f/\\]")
+
+
+def safe_file_name(file_name: str) -> str:
+	"""A file name that is safe as a path segment on Drive's (non-flat) storage.
+
+	Drops any directory part, path separators and control characters, and
+	refuses names that are empty or only dots ("..").
+	"""
+	name = (file_name or "").replace("\\", "/").split("/")[-1]
+	name = _UNSAFE_NAME_CHARS.sub("", name).strip()
+	if not name.strip("."):
+		frappe.throw(_("Invalid file name: {0}").format(file_name))
+	return name[:140]
 
 
 def extension_of(file_name: str) -> str:
@@ -190,8 +245,8 @@ def save_bytes(
 	"""Store `content` as a new Drive file in `parent` and return its `File` name.
 
 	Follows Drive's own upload path (lifegence_drive.api.files.upload_file):
-	upload access, quota, a unique name in the folder, disk or S3 storage,
-	folder sizes and a thumbnail.
+	the site's validate_drive_upload hooks, upload access, quota, a safe and
+	unique name in the folder, disk or S3 storage, folder sizes and a thumbnail.
 	"""
 	from lifegence_drive.api.permissions import user_has_permission
 	from lifegence_drive.api.storage import storage_usage
@@ -204,17 +259,22 @@ def save_bytes(
 	)
 	from lifegence_drive.utils.files import FileManager
 
+	if not get_folder(parent):
+		frappe.throw(_("Drive folder {0} not found.").format(parent))
 	if not user_has_permission(parent, "upload"):
 		frappe.throw(_("You don't have upload access to this Drive folder."), frappe.PermissionError)
 
 	team = frappe.db.get_value("File", parent, "team")
+	file_name = safe_file_name(file_name)
+	mime_type = mime_type or mimetypes.guess_type(file_name)[0] or "application/octet-stream"
+	_run_upload_checks(file_name, content, mime_type, team, parent)
+
 	size = len(content)
 	usage = storage_usage(team)
 	if usage["limit"] - usage["total_size"] < size:
 		frappe.throw(_("The Drive team is out of storage."), ValueError)
 
 	file_name = get_new_file_name(file_name, parent)
-	mime_type = mime_type or mimetypes.guess_type(file_name)[0] or "application/octet-stream"
 	root = get_home_folder(team)
 	manager = FileManager()
 
@@ -247,8 +307,32 @@ def save_bytes(
 		doc.file_url = get_s3_url(get_s3_key(doc.file_url))
 		doc.save(ignore_permissions=True)
 
-	update_file_size(parent, size)
+	try:
+		update_file_size(parent, size)
+	except Exception:
+		# Drive's own upload ignores this too: concurrent uploads to one folder can
+		# collide here, and the file is already stored. Folder sizes are cosmetic.
+		frappe.log_error(title=f"Scanner: could not update Drive folder size for {parent}")
 	return doc.name
+
+
+def _run_upload_checks(file_name: str, content: bytes, mime_type: str, team: str, parent: str) -> None:
+	"""Run the site's validate_drive_upload hooks, as Drive's upload_file does.
+
+	Hooks receive a werkzeug FileStorage, like a browser upload, and reject by
+	returning anything other than None / True.
+	"""
+	checks = frappe.get_hooks("validate_drive_upload")
+	if not checks:
+		return
+	from werkzeug.datastructures import FileStorage
+
+	for check in checks:
+		upload = FileStorage(stream=io.BytesIO(content), filename=file_name, content_type=mime_type)
+		# check is a path from the installed apps' hooks.py, as in Drive's own upload (no user input)
+		res = frappe.call(check, file=upload, team=team, parent=parent, embed=0)  # nosemgrep
+		if res is not None and res is not True:
+			frappe.throw(res or _("This upload was cancelled by a validation check."))
 
 
 def trash(name: str) -> None:

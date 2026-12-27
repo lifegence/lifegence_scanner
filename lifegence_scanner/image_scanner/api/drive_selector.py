@@ -95,15 +95,21 @@ def resolve_path(path: str):
 
 
 def _breadcrumb(folder: str) -> list[dict]:
-	"""Folders from the team's home down to `folder`; the home shows as the team's title."""
+	"""Folders from the team's home down to `folder`; the home shows as the team's title.
+
+	Stops at the first ancestor the user can't read, so a folder shared from
+	another team doesn't reveal the titles of that team's private parents.
+	"""
 	teams = _user_teams()
 	trail = []
 	current = folder
-	while current:
+	while current and drive.can_read(current):
 		row = frappe.db.get_value("File", current, ["name", "file_name", "folder", "team"], as_dict=True)
 		if not row:
 			break
-		label = row.file_name if row.folder else teams.get(row.team, row.file_name)
+		if not row.folder and row.team not in teams:
+			break  # another team's home: its raw name means nothing to the user
+		label = row.file_name if row.folder else teams[row.team]
 		trail.append({"name": row.name, "folder_name": label})
 		current = row.folder
 	return list(reversed(trail))

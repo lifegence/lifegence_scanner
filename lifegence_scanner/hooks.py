@@ -16,6 +16,9 @@ after_migrate = "lifegence_scanner.install.after_migrate"
 # AI Agent Skills
 chat_agent_skills = ["lifegence_scanner.skills.scanner_skills"]
 
+# The tool of the AI chat (Frappe Flow); the hook never runs on a site without Flow
+doc_events = {"Flow Agent": {"validate": "lifegence_scanner.flow_setup.extend_agent"}}
+
 # Client Scripts for other apps' DocTypes
 doctype_js = {
 	# Lifegence Drive folders are File documents (is_folder=1 with a team)

@@ -74,6 +74,11 @@ def batch_upload_and_scan(
 		mime_type = f.content_type or "image/jpeg"
 		files.append((filename, content, mime_type))
 
+	# Resolve the target folder first: it is where uploads and results go, and
+	# auto-classification below already calls (and bills) the Vision model.
+	target_folder = ensure_upload_folder(folder)
+	drive.require_upload(target_folder)
+
 	# Auto-classify when the caller didn't pick a template.
 	auto_template = False
 	if not template:
@@ -101,9 +106,6 @@ def batch_upload_and_scan(
 					"auto-selected. Create at least one active template first."
 				)
 			)
-
-	# Ensure target folder (used for newly uploaded files and as job metadata)
-	target_folder = ensure_upload_folder(folder)
 
 	# Persist freshly uploaded files to Drive, then combine with the
 	# already-existing Drive Files the user selected.
