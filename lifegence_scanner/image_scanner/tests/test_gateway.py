@@ -3,7 +3,6 @@
 
 import base64
 import json
-import sys
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
@@ -61,25 +60,3 @@ class TestVisionCompletion(TestCase):
 		with patch.object(gateway.requests, "post", return_value=_reply("", status=500)):
 			with self.assertRaises(RuntimeError):
 				gateway.vision_completion_json("https://gw.example.com", "", "m", "p", b"x")
-
-
-class TestGatewaySelection(TestCase):
-	def test_environment_wins_for_worker_threads(self):
-		with patch.dict("os.environ", {gateway.ENV_URL: "https://env.example.com", gateway.ENV_KEY: "k"}):
-			self.assertEqual(gateway.current_gateway(), ("https://env.example.com", "k"))
-
-	def test_without_gateway_or_earlier_app_returns_error(self):
-		from lifegence_scanner.image_scanner.services import vision_service
-
-		blocked = {
-			"lifegence_agent": None,
-			"lifegence_agent.services": None,
-			"lifegence_agent.services.litellm_gateway": None,
-		}
-		with (
-			patch.object(gateway, "current_gateway", return_value=("", "")),
-			patch.dict(sys.modules, blocked),
-		):
-			result = vision_service.analyze_image(b"x", "image/jpeg", "p", model="gemini/gemini-2.5-flash")
-		self.assertFalse(result.success)
-		self.assertIn("AI gateway", result.error)

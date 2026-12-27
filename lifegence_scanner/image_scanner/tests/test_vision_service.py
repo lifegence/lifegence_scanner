@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 from frappe.tests.utils import FrappeTestCase
 
+from lifegence_scanner.image_scanner.services.gateway import Connection
+
 
 class TestVisionResult(FrappeTestCase):
 	def test_default_values(self):
@@ -80,7 +82,6 @@ class TestAnalyzeImage(FrappeTestCase):
 			(),
 			{
 				"get": lambda self, k: {"input_cost_per_mtok": 0, "output_cost_per_mtok": 0}.get(k, 0),
-				"get_vision_model": lambda self: "gemini/gemini-2.0-flash",
 			},
 		)()
 
@@ -94,8 +95,8 @@ class TestAnalyzeImage(FrappeTestCase):
 		with (
 			patch("frappe.get_single", return_value=mock_settings),
 			patch(
-				"lifegence_scanner.image_scanner.services.gateway.current_gateway",
-				return_value=("http://gateway.test", "key"),
+				"lifegence_scanner.image_scanner.services.gateway.connect",
+				return_value=Connection("gemini/gemini-2.0-flash", (0.01, 0.02), url="http://gateway.test"),
 			),
 			patch(
 				"lifegence_scanner.image_scanner.services.gateway.vision_completion_json",
@@ -122,15 +123,14 @@ class TestAnalyzeImage(FrappeTestCase):
 			(),
 			{
 				"get": lambda self, k: 0,
-				"get_vision_model": lambda self: "gemini/gemini-2.0-flash",
 			},
 		)()
 
 		with (
 			patch("frappe.get_single", return_value=mock_settings),
 			patch(
-				"lifegence_scanner.image_scanner.services.gateway.current_gateway",
-				return_value=("http://gateway.test", "key"),
+				"lifegence_scanner.image_scanner.services.gateway.connect",
+				return_value=Connection("gemini/gemini-2.0-flash", (0.01, 0.02), url="http://gateway.test"),
 			),
 			patch(
 				"lifegence_scanner.image_scanner.services.gateway.vision_completion_json",

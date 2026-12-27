@@ -14,7 +14,8 @@ Part of [Lifegence Cloud](https://lifegence.com), where it is one of the standar
 | Scan jobs | Scan a Drive folder or a set of files in the background. Items are processed in parallel and committed one by one, so a failure keeps the items already done; failed items are retried |
 | Upload page | Upload images or PDFs (each PDF page is converted to an image), pick a template and start a scan in one step. A Drive folder can also be scanned from its form |
 | Results | Each result is saved as a JSON file in Drive next to the source file, and shown on the scan job |
-| Vision AI | Calls go to an OpenAI-compatible AI gateway such as a [LiteLLM](https://github.com/BerriAI/litellm) proxy, so the model (Gemini, OpenAI, Claude and others) is a setting, and provider keys stay in the gateway. On Lifegence Cloud this is the Lifegence AI Gateway |
+| Vision AI | Pictures are read by a model set up in Frappe Flow: the one of the site's AI agent, or another one chosen in Scanner Settings. Models and keys are kept in Flow, not in this app |
+| Chat | With Frappe Flow, the agent named Lifegence gets a tool that reads a picture already on the site, after the person confirms it |
 | Cost control | Token counts and cost per call are logged; a monthly budget stops jobs when it is exceeded |
 | Permissions | Scanner User and Scanner Manager roles; files and folders follow Lifegence Drive's team permissions |
 
@@ -22,7 +23,8 @@ Part of [Lifegence Cloud](https://lifegence.com), where it is one of the standar
 
 - Frappe v16
 - [Lifegence Drive](https://github.com/lifegence/lifegence_drive) 0.4 or later
-- An OpenAI-compatible AI gateway (for example a LiteLLM proxy) with a vision model
+- A model that can read pictures, set up in Frappe Flow (or, without Flow, an OpenAI-compatible AI gateway such as a
+  LiteLLM proxy)
 
 ## Installation
 
@@ -33,8 +35,13 @@ bench --site <site> install-app lifegence_drive
 bench --site <site> install-app lifegence_scanner
 ```
 
-Then open **Scanner Settings** and set the AI gateway URL, its API key and the vision model (a LiteLLM model name
-such as `gemini/gemini-2.5-flash`).
+With a model set up in Flow, nothing more is needed. The model that reads the pictures is the first of these:
+
+1. **AI Model for Reading Pictures** in **Scanner Settings**, to use another model or key than the agent
+2. the gateway URL, key and model under **Earlier Gateway Settings**, kept for sites that already use them
+3. the model of the site's AI agent in Flow
+
+Names and numbers in a picture are sent to the model as they are.
 
 ## Tests
 
@@ -43,7 +50,7 @@ bench --site <site> set-config allow_tests true
 bench --site <site> run-tests --app lifegence_scanner --test-category all
 ```
 
-Vision AI calls are mocked in the tests, so they need no gateway or API key.
+Vision AI calls are mocked in the tests, so they need no model or API key.
 
 ## Contributing
 

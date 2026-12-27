@@ -22,6 +22,8 @@ def create_scan_job(
 		frappe.throw(_("Drive folder {0} not found.").format(source_folder))
 	if not drive.can_read(source_folder):
 		frappe.throw(_("You do not have access to this folder."), frappe.PermissionError)
+	# Results go to the output folder (default: the source folder); check before any Vision call
+	drive.require_upload(output_folder or source_folder)
 
 	job = frappe.new_doc("Scan Job")
 	job.job_name = job_name
@@ -93,10 +95,12 @@ def scan_single_image(drive_file: str, template: str) -> dict:
 		frappe.throw(_("Drive file {0} not found.").format(drive_file))
 	if not drive.can_read(drive_file):
 		frappe.throw(_("You do not have access to this file."), frappe.PermissionError)
+	# The result is saved beside the image; check before the (billed) Vision call
+	drive.require_upload(source.folder)
 
 	from lifegence_scanner.image_scanner.services.result_writer import save_scan_result
 	from lifegence_scanner.image_scanner.services.scan_processor import _read_drive_file_bytes
-	from lifegence_scanner.image_scanner.services.vision_service import analyze_image
+	from lifegence_scanner.image_scanner.services.vision_service import analyze_image, log_usage
 
 	settings = frappe.get_single("Scanner Settings")
 	template_doc = frappe.get_doc("Scan Template", template)
@@ -121,19 +125,7 @@ def scan_single_image(drive_file: str, template: str) -> dict:
 
 	# Log usage
 	if settings.enable_cost_tracking:
-		vision_model = settings.get_vision_model()
-		if "/" in vision_model:
-			provider_id, model_name = vision_model.split("/", 1)
-		else:
-			provider_id, model_name = "litellm", vision_model
-		frappe.new_doc(
-			"Scan Usage Log",
-			provider=provider_id,
-			model=model_name,
-			input_tokens=result.input_tokens,
-			output_tokens=result.output_tokens,
-			cost_jpy=result.cost_jpy,
-		).insert(ignore_permissions=True)
+		log_usage(result)
 		frappe.db.commit()  # nosemgrep
 
 	return {

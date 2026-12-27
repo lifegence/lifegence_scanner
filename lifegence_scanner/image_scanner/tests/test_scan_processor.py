@@ -156,8 +156,15 @@ class TestProcessScanJob(FrappeTestCase):
 class TestRunScanJob(FrappeTestCase):
 	"""Test _run_scan_job inner logic."""
 
+	def setUp(self):
+		super().setUp()
+		for name in ("drive.require_upload", "gateway.connect"):
+			stub = patch(f"lifegence_scanner.image_scanner.services.{name}")
+			stub.start()
+			self.addCleanup(stub.stop)
+
 	@patch("lifegence_scanner.image_scanner.services.scan_processor.frappe.publish_realtime")
-	@patch("lifegence_scanner.image_scanner.services.scan_processor._log_usage")
+	@patch("lifegence_scanner.image_scanner.services.vision_service.log_usage")
 	@patch("lifegence_scanner.image_scanner.services.scan_processor._safe_analyze")
 	@patch("lifegence_scanner.image_scanner.services.scan_processor._analyze_item")
 	@patch("lifegence_scanner.image_scanner.services.scan_processor._prepare_item")

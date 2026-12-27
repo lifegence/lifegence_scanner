@@ -15,6 +15,7 @@ class ScannerSettings(Document):
 
 		default_upload_folder: DF.Link | None
 		enable_cost_tracking: DF.Check
+		flow_model: DF.Link | None
 		gateway_api_key: DF.Password | None
 		gateway_url: DF.Data | None
 		input_cost_per_mtok: DF.Float
@@ -24,7 +25,7 @@ class ScannerSettings(Document):
 		output_cost_per_mtok: DF.Float
 		queue_timeout: DF.Int
 		retry_count: DF.Int
-		vision_model: DF.Data
+		vision_model: DF.Data | None
 	# end: auto-generated types
 
 	def get_vision_model(self) -> str:

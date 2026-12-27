@@ -66,7 +66,6 @@ English,英語
 Auto,自動
 AI Gateway URL,AI ゲートウェイの URL
 AI Gateway API Key,AI ゲートウェイの API キー
-Set the AI gateway URL in Scanner Settings,スキャナー設定で AI ゲートウェイの URL を設定してください
 "OpenAI-compatible gateway such as a LiteLLM proxy (e.g. https://ai-gateway.example.com). On Lifegence Cloud, the Lifegence AI Gateway.","LiteLLM などの OpenAI 互換のゲートウェイ（例：https://ai-gateway.example.com）。Lifegence Cloud では Lifegence AI Gateway を指定します。"
 Skipped:,スキップ:
 "None of the selected jobs are in a deletable state (Draft / Failed / Partially Completed / Cancelled).",選択したジョブに削除できる状態のもの（下書き／失敗／一部完了／キャンセル）がありません。
@@ -76,3 +75,13 @@ File: {0},ファイル：{0}
 Template: {0},テンプレート：{0}
 The picture is sent to the AI as it is: names and numbers in it are not masked.,画像はそのままAIに送られます。画像の中の氏名や番号は伏せられません。
 Afterwards: {0},読み取った後の処理：{0}
+AI Model,AIモデル
+AI Model for Reading Pictures,画像を読み取るAIモデル
+"Leave empty to use the model of the site's AI agent. Choose one to read pictures with another model or key. Models and keys are kept in Flow.",空欄なら、サイトのAIエージェントのモデルを使います。別のモデルや鍵で画像を読み取りたいときだけ選んでください。モデルと鍵はFlowで管理します。
+Earlier Gateway Settings,以前のゲートウェイの設定
+Only for sites that set a gateway here before Flow kept the AI models. Used when no model is chosen above. Leave the URL empty on a new site.,FlowでAIモデルを管理する前から、ここにゲートウェイを設定していたサイト用です。上でモデルを選んでいないときに使います。新しいサイトではURLを空欄にしてください。
+"No AI model to read the picture. Add a model in Flow, or choose one in Scanner Settings.",画像を読み取るAIモデルがありません。Flowでモデルを追加するか、スキャナー設定で選んでください。
+The AI model {0} cannot read pictures. Choose another Flow Model in Scanner Settings.,AIモデル「{0}」は画像を読み取れません。スキャナー設定で、別のFlowモデルを選んでください。
+You can't save files to this Drive folder. Ask its owner for upload access.,このDriveフォルダにはファイルを保存できません。フォルダの所有者に、アップロードの権限を依頼してください。
+Drive folder {0} not found.,Driveフォルダ {0} が見つかりません。
+Invalid file name: {0},ファイル名が正しくありません：{0}

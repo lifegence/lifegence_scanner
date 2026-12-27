@@ -115,20 +115,22 @@ def _run_scan_job(job, job_name, save_scan_result):
 	job.save(ignore_permissions=True)
 	frappe.db.commit()  # nosemgrep
 
+	from lifegence_scanner.image_scanner.services import drive, gateway
+	from lifegence_scanner.image_scanner.services.vision_service import log_usage
+
 	# Get template and settings
 	template = frappe.get_doc("Scan Template", job.template)
 	settings = frappe.get_single("Scanner Settings")
 	prompt = template.build_prompt()
 	retry_count = settings.retry_count or 2
 	output_folder = job.output_folder or job.source_folder
+	if output_folder:
+		# Fail before any (billed) Vision call if results couldn't be saved
+		drive.require_upload(output_folder)
 	max_workers = max(1, int(settings.max_concurrent_scans or 1))
 
-	# Pre-warm env vars for ThreadPoolExecutor worker threads.
-	# frappe.local (thread-local) is NOT inherited by worker threads, so API
-	# keys and the vision model identifier are exported as os.environ entries
-	# here on the parent thread. The gateway and vision_service fall back to
-	# these when frappe.local is unavailable.
-	_prewarm_worker_env(settings)
+	# Worker threads have no frappe.local, so the model and its key are looked up here, once for the job
+	connection = gateway.connect()
 
 	# Keep original (idx, item) ordering so subsequent serial work
 	# (saving results, publishing progress) stays deterministic.
@@ -183,7 +185,9 @@ def _run_scan_job(job, job_name, save_scan_result):
 			for idx, _item, file_bytes, mime_type, is_pdf, prepare_error in prepared:
 				if prepare_error:
 					continue
-				analyze_results[idx] = _safe_analyze(file_bytes, mime_type, is_pdf, prompt, retry_count)
+				analyze_results[idx] = _safe_analyze(
+					file_bytes, mime_type, is_pdf, prompt, retry_count, connection
+				)
 		else:
 			with ThreadPoolExecutor(max_workers=max_workers) as executor:
 				futures = {}
@@ -198,6 +202,7 @@ def _run_scan_job(job, job_name, save_scan_result):
 							is_pdf,
 							prompt,
 							retry_count,
+							connection,
 						)
 					] = idx
 				for fut in as_completed(futures):
@@ -255,7 +260,7 @@ def _run_scan_job(job, job_name, save_scan_result):
 				item.processed_at = now_datetime()
 
 				if settings.enable_cost_tracking:
-					_log_usage(job_name, settings, result)
+					log_usage(result, scan_job=job_name)
 
 			except Exception as e:
 				item.status = "Failed"
@@ -300,12 +305,12 @@ def _run_scan_job(job, job_name, save_scan_result):
 	)
 
 
-def _safe_analyze(file_bytes, mime_type, is_pdf, prompt, retry_count):
+def _safe_analyze(file_bytes, mime_type, is_pdf, prompt, retry_count, connection=None):
 	"""Worker-thread entry point. Wraps `_analyze_item` so exceptions
 	surface as a failed `VisionResult` instead of escaping into the
 	executor and breaking the parent's bookkeeping."""
 	try:
-		return _analyze_item(file_bytes, mime_type, is_pdf, prompt, retry_count)
+		return _analyze_item(file_bytes, mime_type, is_pdf, prompt, retry_count, connection)
 	except Exception as e:
 		from lifegence_scanner.image_scanner.services.vision_service import VisionResult
 
@@ -331,32 +336,6 @@ def _collect_images_from_folder(job):
 		)
 
 
-def _prewarm_worker_env(settings) -> None:
-	"""Export API key and model env vars so ThreadPoolExecutor threads work.
-
-	``frappe.local`` is thread-local and is NOT inherited by worker threads.
-	Any frappe.* call from inside a worker thread raises ``AttributeError:
-	site``. Pre-setting ``os.environ`` (which IS shared) avoids the issue:
-	``_set_provider_keys`` and ``analyze_image`` check env vars first.
-	"""
-	import os
-
-	model = settings.get_vision_model()
-	os.environ["SCANNER_VISION_MODEL"] = str(model)
-
-	from lifegence_scanner.image_scanner.services import gateway
-
-	gateway.export_env()
-	if not os.environ.get(gateway.ENV_URL):
-		try:
-			# Compatibility: the earlier lifegence_agent gateway reads provider keys from env
-			from lifegence_agent.services.litellm_gateway import _set_provider_keys
-
-			_set_provider_keys(model)
-		except Exception:
-			pass
-
-
 def _prepare_item(item, settings):
 	"""Frappe-bound half of _process_single_item.
 
@@ -370,7 +349,7 @@ def _prepare_item(item, settings):
 	return file_bytes, mime_type, _is_pdf(mime_type, item.file_name)
 
 
-def _analyze_item(file_bytes, mime_type, is_pdf: bool, prompt: str, retry_count: int):
+def _analyze_item(file_bytes, mime_type, is_pdf: bool, prompt: str, retry_count: int, connection=None):
 	"""Vision-API half of _process_single_item.
 
 	Pure Python: only LiteLLM + pypdfium2 + Pillow. **Touches zero
@@ -383,11 +362,11 @@ def _analyze_item(file_bytes, mime_type, is_pdf: bool, prompt: str, retry_count:
 	)
 
 	if is_pdf:
-		return _analyze_pdf_with_retries(file_bytes, prompt, retry_count)
+		return _analyze_pdf_with_retries(file_bytes, prompt, retry_count, connection)
 
 	last_result = VisionResult(success=False, error="No attempts made")
 	for attempt in range(retry_count + 1):
-		result = analyze_image(file_bytes, mime_type, prompt)
+		result = analyze_image(file_bytes, mime_type, prompt, connection=connection)
 		if result.success:
 			return result
 		last_result = result
@@ -448,7 +427,7 @@ def _rasterize_pdf(pdf_bytes: bytes) -> list[bytes]:
 		pdf.close()
 
 
-def _analyze_pdf_with_retries(pdf_bytes: bytes, prompt: str, retry_count: int):
+def _analyze_pdf_with_retries(pdf_bytes: bytes, prompt: str, retry_count: int, connection=None):
 	"""Rasterize a PDF, analyze each page, and aggregate into one VisionResult.
 
 	On a per-page vision call failure, the page is retried with exponential
@@ -485,7 +464,7 @@ def _analyze_pdf_with_retries(pdf_bytes: bytes, prompt: str, retry_count: int):
 	for idx, png_bytes in enumerate(page_images, start=1):
 		last_result = VisionResult(success=False, error="No attempts made")
 		for attempt in range(retry_count + 1):
-			result = analyze_image(png_bytes, "image/png", prompt)
+			result = analyze_image(png_bytes, "image/png", prompt, connection=connection)
 			if result.success:
 				break
 			last_result = result
@@ -514,6 +493,7 @@ def _analyze_pdf_with_retries(pdf_bytes: bytes, prompt: str, retry_count: int):
 		output_tokens=total_output,
 		cost_jpy=round(total_cost, 4),
 		error=None if any_success else "All PDF pages failed vision analysis",
+		model=result.model,
 	)
 
 
@@ -544,24 +524,6 @@ def _read_drive_file_bytes(drive_file_name: str, settings) -> tuple[bytes, str]:
 
 	mime_type = row.mime_type or "image/jpeg"
 	return image_bytes, mime_type
-
-
-def _log_usage(job_name: str, settings, result):
-	"""Create a Scan Usage Log entry."""
-	vision_model = settings.get_vision_model()
-	if "/" in vision_model:
-		provider_id, model_name = vision_model.split("/", 1)
-	else:
-		provider_id, model_name = "litellm", vision_model
-	frappe.new_doc(
-		"Scan Usage Log",
-		scan_job=job_name,
-		provider=provider_id,
-		model=model_name,
-		input_tokens=result.input_tokens,
-		output_tokens=result.output_tokens,
-		cost_jpy=result.cost_jpy,
-	).insert(ignore_permissions=True)
 
 
 def _get_monthly_cost() -> float:
